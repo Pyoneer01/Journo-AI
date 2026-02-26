@@ -1,17 +1,139 @@
-import { Text, View, StyleSheet } from "react-native";
+import { HelloWave } from "@/components/hello-wave";
+import ParallaxScrollView from "@/components/parallax-scroll-view";
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
+import { useState } from "react";
+import {
+  Image,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+// `Link` unused in this screen; removed to satisfy lint rules
+import { Feather } from "@expo/vector-icons";
 
-export default function Index() {
+export default function HomeScreen() {
+  const [entry, setEntry] = useState("");
+
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
+    <ParallaxScrollView
+      headerBackgroundColor={{ light: "#D1E8FF", dark: "#1D3D47" }}
+      headerImage={
+        <Image
+          source={require("@/assets/images/journo_app_home.jpg")}
+          style={styles.headerIcon}
+        />
+      }
+    >
+      <ThemedView style={styles.titleContainer}>
+        <ThemedText type="title">Journal</ThemedText>
+        <HelloWave />
+      </ThemedView>
+
+      <ThemedView style={styles.stepContainer}>
+        <ThemedText type="subtitle">Today’s Reflection</ThemedText>
+
+        {/* Sentiment Insight Card - The "AI" Placeholder */}
+        <View style={styles.insightCard}>
+          <Feather
+            name="cpu"
+            size={20}
+            color="#6366f1"
+            style={{ marginRight: 10 }}
+          />
+          <View>
+            <ThemedText style={styles.insightTitle}>Edge AI Active</ThemedText>
+            <ThemedText style={styles.insightSub}>
+              {entry.length > 5
+                ? "Analyzing sentiment..."
+                : "Start typing to see mood insights."}
+            </ThemedText>
+          </View>
+        </View>
+
+        {/* The Journal Input */}
+        <TextInput
+          style={styles.journalInput}
+          placeholder="What’s on your mind?"
+          placeholderTextColor="#9ca3af"
+          multiline
+          value={entry}
+          onChangeText={setEntry}
+        />
+
+        {/* Action Button */}
+        <TouchableOpacity style={styles.saveButton}>
+          <ThemedText style={styles.saveButtonText}>Save Entry</ThemedText>
+          <Feather name="arrow-right" size={18} color="white" />
+        </TouchableOpacity>
+      </ThemedView>
+    </ParallaxScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  titleContainer: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: 8,
+    marginHorizontal: 16,
+    marginTop: 16,
+  },
+  stepContainer: {
+    gap: 12,
+    marginBottom: 8,
+    paddingHorizontal: 16,
+  },
+  headerIcon: {
+    height: "100%",
+    width: "100%",
+    bottom: 0,
+    left: 0,
+    position: "absolute",
+  },
+  insightCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(99, 102, 241, 0.1)",
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(99, 102, 241, 0.2)",
+    marginTop: 8,
+  },
+  insightTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#6366f1",
+  },
+  insightSub: {
+    fontSize: 12,
+    opacity: 0.7,
+  },
+  journalInput: {
+    minHeight: 150,
+    fontSize: 16,
+    color: "white",
+    backgroundColor: "rgba(150, 150, 150, 0.05)",
+    borderRadius: 12,
+    padding: 16,
+    textAlignVertical: "top",
+    marginTop: 8,
+  },
+  saveButton: {
+    backgroundColor: "#6366f1",
+    flexDirection: "row",
     justifyContent: "center",
+    alignItems: "center",
+    padding: 16,
+    borderRadius: 12,
+    marginTop: 10,
+    gap: 8,
+  },
+  saveButtonText: {
+    color: "white",
+    fontWeight: "bold",
+    fontSize: 16,
   },
 });
