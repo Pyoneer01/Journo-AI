@@ -1,8 +1,11 @@
 import { supabase } from '../lib/supabase'; 
+import {signUpUser, signInUser} from './authService';
 
 export const getCommunityPulse = async (mood: string) => {
   // 1. Get the current user's ID
   const { data: { user } } = await supabase.auth.getUser();
+  const { data: { session } } = await supabase.auth.getSession();
+  console.log("SESSION:", session);
 
   if (!user) {
     console.error("User must be logged in to record a mood");
