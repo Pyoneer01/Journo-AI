@@ -2,7 +2,9 @@ import { HelloWave } from "@/components/hello-wave";
 import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { useState } from "react";
+import { getCommunityPulse } from "@/services/moodService";
+import { useState, useEffect } from "react";
+
 import {
   Image,
   StyleSheet,
@@ -14,7 +16,19 @@ import {
 import { Feather } from "@expo/vector-icons";
 
 export default function HomeScreen() {
+
   const [entry, setEntry] = useState("");
+
+  const handleSave = async () => {
+    if (!entry.trim()) return;
+    try {
+      const data = await getCommunityPulse(entry);
+      console.log("pulse result", data);
+    } catch (err) {
+      console.error(err);
+    }
+    setEntry("");
+  };
 
   return (
     <ParallaxScrollView
@@ -63,7 +77,7 @@ export default function HomeScreen() {
         />
 
         {/* Action Button */}
-        <TouchableOpacity style={styles.saveButton}>
+        <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
           <ThemedText style={styles.saveButtonText}>Save Entry</ThemedText>
           <Feather name="arrow-right" size={18} color="white" />
         </TouchableOpacity>
