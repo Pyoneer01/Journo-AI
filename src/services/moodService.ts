@@ -27,10 +27,14 @@ export const getCommunityPulse = async (mood: string) => {
   }
 
   // 3. Get the global count using the RPC function
-  // We use '1 month' as the timeframe we defined in the SQL
+  // Using '1 month' as the timeframe we defined in the SQL
+  // const { data, error: rpcError } = await supabase.rpc('get_mood_count', { 
+  //   search_label: mood,
+  //   time_window: '1 month' 
+  // });
+
   const { data, error: rpcError } = await supabase.rpc('get_mood_count', { 
     search_label: mood,
-    time_window: '1 month' 
   });
 
   if (rpcError) {
