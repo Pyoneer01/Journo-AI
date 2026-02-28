@@ -9,7 +9,7 @@ export default function TabLayout() {
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <Tabs>
         <Tabs.Screen name="index" options={{ title: "Home" }} />
-        <Tabs.Screen name="signup" options={{ title: "Signup" }} />
+        <Tabs.Screen name="signup" options={{ title: "signup" }} />
       </Tabs>
       
     </ThemeProvider>
