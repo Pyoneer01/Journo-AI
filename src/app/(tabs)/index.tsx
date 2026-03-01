@@ -3,8 +3,7 @@ import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { getCommunityPulse } from "@/services/moodService";
-import { useState, useEffect } from "react";
-
+import { useState } from "react";
 import {
   Image,
   StyleSheet,
@@ -12,18 +11,23 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-// `Link` unused in this screen; removed to satisfy lint rules
+
 import { Feather } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 
 export default function HomeScreen() {
-
   const [entry, setEntry] = useState("");
+  const router = useRouter();
 
   const handleSave = async () => {
     if (!entry.trim()) return;
     try {
-      const data = await getCommunityPulse(entry);
-      console.log("pulse result", data);
+      //const data = await getCommunityPulse(entry);
+      //console.log("pulse result", data);
+      router.push({
+        pathname: "/journal",
+        params: { initialText: entry },
+      });
     } catch (err) {
       console.error(err);
     }
