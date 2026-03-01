@@ -25,8 +25,13 @@ export const signUpUser = async (email: string, password: string) => {
 };
 
 export const signInUser = async (email: string, password: string) => {
-  return await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
+
+  if (error) {
+    return { error };
+  }
+  return { user: data.user };
 };

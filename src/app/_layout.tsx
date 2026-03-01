@@ -1,17 +1,14 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import React from 'react';
-import { useColorScheme } from 'react-native';
-import { Tabs } from 'expo-router';
+import { Stack } from "expo-router";
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Tabs>
-        <Tabs.Screen name="index" options={{ title: "Home" }} />
-        <Tabs.Screen name="signup" options={{ title: "Signup" }} />
-      </Tabs>
-      
-    </ThemeProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      {/* Auth Screens */}
+      <Stack.Screen name="login" />
+      <Stack.Screen name="signup" />
+
+      {/* Main App (Tabs Group) */}
+      <Stack.Screen name="(tabs)" />
+    </Stack>
   );
 }
