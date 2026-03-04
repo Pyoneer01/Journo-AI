@@ -35,3 +35,13 @@ export const signInUser = async (email: string, password: string) => {
   }
   return { user: data.user };
 };
+
+export const signOutUser = async () => {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    return { error };
+  }
+
+  return { error: null };
+};
