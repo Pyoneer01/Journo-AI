@@ -6,9 +6,10 @@ import { signUpUser } from "../services/authService";
 export default function SignupScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
 
   const handleSignup = async () => {
-    const { error } = await signUpUser(email, password);
+    const { error } = await signUpUser(name, email, password);
 
     if (error) {
       Alert.alert("Error", error.message);
@@ -21,6 +22,13 @@ export default function SignupScreen() {
 
   return (
     <View style={{ padding: 20 }}>
+
+      <TextInput
+        placeholder="Name"
+        value={name}
+        onChangeText={setName}
+        style={{ borderWidth: 1, marginBottom: 10, padding: 10, backgroundColor: "#f9f9f9" }}
+      />
       <TextInput
         placeholder="Email"
         value={email}

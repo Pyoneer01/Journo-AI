@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
-export const signUpUser = async (email: string, password: string) => {
+export const signUpUser = async (name:string, email: string, password: string) => {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -16,7 +16,7 @@ export const signUpUser = async (email: string, password: string) => {
     .from("profiles")
     .insert({
       id: data.user.id,
-      username: "Anish",
+      username: name,
     });
 
   if (profileError) return { error: profileError };
