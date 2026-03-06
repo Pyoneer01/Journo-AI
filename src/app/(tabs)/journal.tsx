@@ -7,7 +7,10 @@ import {
   Text,
   View,
 } from "react-native";
-import { getCommunityPulse } from "../../services/moodService";
+import {
+  fetchCommunityPulseCount,
+  recordMood,
+} from "../../services/moodService";
 
 export default function JournalScreen() {
   const [pulseCount, setPulseCount] = useState<number | null>(null);
@@ -28,7 +31,13 @@ export default function JournalScreen() {
   const fetchCommunityCount = async (moodLabel: string) => {
     if (moodLabel) {
       setLoading(true);
-      const count = await getCommunityPulse(moodLabel);
+      const recorded = await recordMood(moodLabel);
+      if (!recorded) {
+        setLoading(false);
+        return;
+      }
+
+      const count = await fetchCommunityPulseCount(moodLabel);
       if (count !== null) {
         setPulseCount(count);
       }
