@@ -2,7 +2,6 @@ import { HelloWave } from "@/components/hello-wave";
 import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { getCommunityPulse } from "@/services/moodService";
 import { useState } from "react";
 import {
   Image,
@@ -22,8 +21,6 @@ export default function HomeScreen() {
   const handleSave = async () => {
     if (!entry.trim()) return;
     try {
-      //const data = await getCommunityPulse(entry);
-      //console.log("pulse result", data);
       router.push({
         pathname: "/journal",
         params: { initialText: entry },
