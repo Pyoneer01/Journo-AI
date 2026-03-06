@@ -11,55 +11,78 @@ import {
   fetchCommunityPulseCount,
   recordMood,
 } from "../../services/moodService";
+import { analyzeSentiment } from "../../services/sentimentService";
 
 export default function JournalScreen() {
   const [pulseCount, setPulseCount] = useState<number | null>(null);
+  const [sentimentLabel, setSentimentLabel] = useState<string | null>(null);
+  const [sentimentScore, setSentimentScore] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
   const { initialText } = useLocalSearchParams<{ initialText?: string }>();
 
-  const mood = Array.isArray(initialText)
-    ? initialText[0]
-    : initialText;
+  const entryText = Array.isArray(initialText)
+    ? initialText[0] ?? ""
+    : initialText ?? "";
 
   useEffect(() => {
-    if (mood) {
-      fetchCommunityCount(mood);
+    if (!entryText.trim()) {
+      return;
     }
-  }, [mood]);
 
-  const fetchCommunityCount = async (moodLabel: string) => {
-    if (moodLabel) {
-      setLoading(true);
-      const recorded = await recordMood(moodLabel);
-      if (!recorded) {
-        setLoading(false);
-        return;
-      }
+    fetchSentimentAndCommunityCount(entryText);
+  }, [entryText]);
 
-      const count = await fetchCommunityPulseCount(moodLabel);
-      if (count !== null) {
-        setPulseCount(count);
-      }
+  const fetchSentimentAndCommunityCount = async (text: string) => {
+    setLoading(true);
+
+    const sentiment = await analyzeSentiment(text);
+
+    if (!sentiment) {
       setLoading(false);
+      return;
     }
+
+    setSentimentLabel(sentiment.label);
+    setSentimentScore(sentiment.score);
+
+    const recorded = await recordMood(text, sentiment.label);
+    if (!recorded) {
+      setLoading(false);
+      return;
+    }
+
+    const count = await fetchCommunityPulseCount(sentiment.label);
+    if (count !== null) {
+      setPulseCount(count);
+    }
+
+    setLoading(false);
   };
 
   useEffect(() => {
-    if (pulseCount !== null && mood) {
+    if (pulseCount !== null && sentimentLabel) {
       Alert.alert(
         "Mood Recorded!",
-        `You and ${Math.max(pulseCount - 1, 0)} others felt ${mood} this month.`
+        `You and ${Math.max(
+          pulseCount - 1,
+          0
+        )} others felt ${sentimentLabel} this month.`
       );
     }
-  }, [pulseCount, mood]);
+  }, [pulseCount, sentimentLabel]);
 
   return (
     <View style={styles.screen}>
       <View style={styles.heroCard}>
         <Text style={styles.kicker}>Journal Saved</Text>
         <Text style={styles.title}>Your reflection is in.</Text>
-        {!!mood && <Text style={styles.moodChip}>Mood: {mood}</Text>}
+        {!!sentimentLabel && (
+          <Text style={styles.moodChip}>
+            Mood: {sentimentLabel}
+            {sentimentScore !== null ? ` (${sentimentScore})` : ""}
+          </Text>
+        )}
       </View>
 
       <View style={styles.pulseCard}>
@@ -68,7 +91,9 @@ export default function JournalScreen() {
         {loading && (
           <View style={styles.loadingRow}>
             <ActivityIndicator size="small" color="#2563eb" />
-            <Text style={styles.loadingText}>Checking similar entries...</Text>
+            <Text style={styles.loadingText}>
+              Analyzing sentiment and checking similar entries...
+            </Text>
           </View>
         )}
 
@@ -76,7 +101,7 @@ export default function JournalScreen() {
           <>
             <Text style={styles.pulseCount}>{pulseCount}</Text>
             <Text style={styles.pulseSub}>
-              people reported a similar feeling this month.
+              people reported a similar mood this month.
             </Text>
           </>
         )}

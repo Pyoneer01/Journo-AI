@@ -43,3 +43,15 @@ app-example
 # generated native folders
 /ios
 /android
+
+
+#python 
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+env/
+venv/  
+
+*.log
+.ipynb_checkpoints/

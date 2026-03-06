@@ -1,0 +1,41 @@
+export type SentimentResponse = {
+  label: string;
+  score: number;
+};
+
+const SENTIMENT_API_BASE_URL =
+  process.env.EXPO_PUBLIC_SENTIMENT_API_URL ?? "http://127.0.0.1:8000";
+
+export const analyzeSentiment = async (
+  text: string
+): Promise<SentimentResponse | null> => {
+  try {
+    const response = await fetch(
+      `${SENTIMENT_API_BASE_URL.replace(/\/$/, "")}/sentiment`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ text }),
+      }
+    );
+
+    if (!response.ok) {
+      console.error("Sentiment API error:", response.status);
+      return null;
+    }
+
+    const data = (await response.json()) as SentimentResponse;
+
+    if (!data?.label || typeof data.score !== "number") {
+      console.error("Unexpected sentiment response shape:", data);
+      return null;
+    }
+    
+    return data;
+  } catch (error) {
+    console.error("Failed to analyze sentiment:", error);
+    return null;
+  }
+};

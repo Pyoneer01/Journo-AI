@@ -2,7 +2,8 @@ import { HelloWave } from "@/components/hello-wave";
 import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 import {
   Image,
   StyleSheet,
@@ -15,8 +16,23 @@ import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
 export default function HomeScreen() {
-  const [entry, setEntry] = useState("");
+  
   const router = useRouter();
+  const [entry, setEntry] = useState("");
+  const [username, setUsername] = useState("");
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setUsername(data.session?.user.user_metadata?.username ?? "");
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUsername(session?.user.user_metadata?.username ?? "");
+    });
+
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
 
   const handleSave = async () => {
     if (!entry.trim()) return;
@@ -60,9 +76,9 @@ export default function HomeScreen() {
           <View>
             <ThemedText style={styles.insightTitle}>Edge AI Active</ThemedText>
             <ThemedText style={styles.insightSub}>
-              {entry.length > 5
-                ? "Analyzing sentiment..."
-                : "Start typing to see mood insights."}
+              { username ? 
+              `What's on your mind, ${username}?` 
+              : "What's on your mind?"}
             </ThemedText>
           </View>
         </View>
