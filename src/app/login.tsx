@@ -28,7 +28,7 @@ export default function LoginScreen() {
     }
 
     // Redirect to tabs
-    router.replace("/(tabs)/index");
+    router.replace("./(tabs)/index");
   };
 
   return (

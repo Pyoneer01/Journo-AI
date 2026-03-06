@@ -1,6 +1,6 @@
 import { supabase } from "../lib/supabase";
 
-export const recordMood = async (mood: string): Promise<boolean> => {
+export const recordMood = async (text: string, emotion_label: string): Promise<boolean> => {
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -12,7 +12,8 @@ export const recordMood = async (mood: string): Promise<boolean> => {
 
   const { error } = await supabase.from("community_moods").insert([
     {
-      emotion_label: mood,
+      journal_log: text,
+      sentiment: emotion_label,
       user_id: user.id,
     },
   ]);
