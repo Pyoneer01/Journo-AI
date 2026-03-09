@@ -12,6 +12,7 @@ import {
   recordMood,
 } from "../../services/moodService";
 import { analyzeSentiment } from "../../services/sentimentService";
+import { EmotionRecorder } from "@/components/emotionRecorder";
 
 export default function JournalScreen() {
   const [pulseCount, setPulseCount] = useState<number | null>(null);
@@ -113,6 +114,7 @@ export default function JournalScreen() {
           </Text>
         )}
       </View>
+      <EmotionRecorder />
     </View>
   );
 }

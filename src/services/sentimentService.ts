@@ -2,16 +2,17 @@ export type SentimentResponse = {
   label: string;
   score: number;
 };
-
 const SENTIMENT_API_BASE_URL =
   process.env.EXPO_PUBLIC_SENTIMENT_API_URL ?? "http://127.0.0.1:8000";
+
+const SENTIMENT_ENDPOINT = "/api/v1/sentiment";
 
 export const analyzeSentiment = async (
   text: string
 ): Promise<SentimentResponse | null> => {
   try {
     const response = await fetch(
-      `${SENTIMENT_API_BASE_URL.replace(/\/$/, "")}/sentiment`,
+      `${SENTIMENT_API_BASE_URL.replace(/\/$/, "")}${SENTIMENT_ENDPOINT}`,
       {
         method: "POST",
         headers: {
