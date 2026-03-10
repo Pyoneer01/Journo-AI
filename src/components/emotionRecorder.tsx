@@ -60,17 +60,49 @@ export const EmotionRecorder: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Speech Emotion Detector</h2>
-
-      {!recording ? (
-        <button onClick={startRecording}>Start Recording</button>
-      ) : (
-        <button onClick={stopRecording}>Stop Recording</button>
-      )}
+    <div style={styles.wrapper}>
+      <div style={styles.circle}>
+        {!recording ? (
+          <button onClick={startRecording} style={styles.micButton}>
+            <svg
+              width="48"
+              height="48"
+              viewBox="0 0 1920 1920"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M425.818 709.983V943.41c0 293.551 238.946 532.497 532.497 532.497 293.55 0 532.496-238.946 532.496-532.497V709.983h96.818V943.41c0 330.707-256.438 602.668-580.9 627.471l-.006 252.301h242.044V1920H667.862v-96.818h242.043l-.004-252.3C585.438 1546.077 329 1274.116 329 943.41V709.983h96.818ZM958.315 0c240.204 0 435.679 195.475 435.679 435.68v484.087c0 240.205-195.475 435.68-435.68 435.68-240.204 0-435.679-195.475-435.679-435.68V435.68C522.635 195.475 718.11 0 958.315 0Z"
+                fill="currentColor"
+                fillRule="evenodd"
+              />
+            </svg>
+            <span style={styles.buttonLabel}>start</span>
+          </button>
+        ) : (
+          <button onClick={stopRecording} style={styles.micButton}>
+            <svg
+              width="48"
+              height="48"
+              viewBox="0 0 1920 1920"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M425.818 709.983V943.41c0 293.551 238.946 532.497 532.497 532.497 293.55 0 532.496-238.946 532.496-532.497V709.983h96.818V943.41c0 330.707-256.438 602.668-580.9 627.471l-.006 252.301h242.044V1920H667.862v-96.818h242.043l-.004-252.3C585.438 1546.077 329 1274.116 329 943.41V709.983h96.818ZM958.315 0c240.204 0 435.679 195.475 435.679 435.68v484.087c0 240.205-195.475 435.68-435.68 435.68-240.204 0-435.679-195.475-435.679-435.68V435.68C522.635 195.475 718.11 0 958.315 0Z"
+                fill="currentColor"
+                fillRule="evenodd"
+              />
+            </svg>
+            <span style={styles.buttonLabel}>stop</span>
+          </button>
+        )}
+      </div>
 
       {emotion && (
-        <div style={{ marginTop: "20px" }}>
+        <div style={styles.emotion}>
           <strong>Detected Emotion:</strong> {emotion}
         </div>
       )}
@@ -78,4 +110,44 @@ export const EmotionRecorder: React.FC = () => {
   );
 };
 
-export default EmotionRecorder;
+const styles: Record<string, React.CSSProperties> = {
+  wrapper: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "16px",
+    padding: "20px"
+  },
+  circle: {
+    width: "280px",
+    height: "280px",
+    borderRadius: "50%",
+    background: "#f4f4f5",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0 12px 30px rgba(0, 0, 0, 0.12)"
+  },
+  micButton: {
+    width: "160px",
+    height: "160px",
+    borderRadius: "50%",
+    border: "none",
+    background: "#111827",
+    color: "#ffffff",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "10px",
+    cursor: "pointer"
+  },
+  buttonLabel: {
+    fontSize: "16px",
+    textTransform: "lowercase",
+    letterSpacing: "0.02em"
+  },
+  emotion: {
+    marginTop: "8px"
+  }
+};

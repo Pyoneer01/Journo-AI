@@ -22,13 +22,18 @@ def convert_webm_to_wav(webm_bytes):
 
         wav_file = webm_file.name.replace(".webm", ".wav")
 
-        subprocess.run([
+        result = subprocess.run([
             "ffmpeg",
             "-i", webm_file.name,
             "-ar", "16000",
             "-ac", "1",
             wav_file
-        ])
+        ],
+        capture_output=True,
+        text=True)
+
+        print("Subprocess output is ", result.stdout)
+        print("Subprocess error is ", result.stderr)
 
         return wav_file
 
