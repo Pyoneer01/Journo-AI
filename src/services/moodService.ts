@@ -1,12 +1,21 @@
 import { supabase } from "../lib/supabase";
+import { EmotionHistory } from "../enums/moodTypes";
 
-export const recordMood = async (text: string, emotion_label: string): Promise<boolean> => {
+const fetchUser = async () => {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
   if (!user) {
     console.error("User must be logged in to record a mood");
+    return false;
+  }
+  return user;
+};
+
+export const recordMood = async (text: string, emotion_label: string): Promise<boolean> => {
+
+  const user = await fetchUser();
+  if (!user) {
     return false;
   }
 
@@ -29,6 +38,10 @@ export const recordMood = async (text: string, emotion_label: string): Promise<b
 export const fetchCommunityPulseCount = async (
   mood: string
 ): Promise<number | null> => {
+  const user = await fetchUser();
+  if (!user) {
+    return null;
+  }
   const { data, error } = await supabase.rpc("get_mood_count", {
     search_label: mood,
   });
@@ -39,4 +52,22 @@ export const fetchCommunityPulseCount = async (
   }
 
   return data;
+};
+
+export const fetchRecentMoods = async (): Promise<EmotionHistory[] | null> => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    console.error("User must be logged in to get emotion history");
+    return null;
+  }
+  const { data, error } = await supabase.rpc("get_emotion_history", {
+    profile_id: user.id
+});
+if (error) {
+  console.error("Error fetching emotion history:", error.message);
+  return null;
+}
+  return data as EmotionHistory[];
 };

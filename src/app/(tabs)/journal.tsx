@@ -3,22 +3,26 @@ import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import {
   fetchCommunityPulseCount,
+  fetchRecentMoods,
   recordMood,
 } from "../../services/moodService";
 import { analyzeSentiment } from "../../services/sentimentService";
 import { EmotionRecorder } from "@/components/emotionRecorder";
+import { EmotionHistory } from "@/enums/moodTypes";
 
 export default function JournalScreen() {
   const [pulseCount, setPulseCount] = useState<number | null>(null);
   const [sentimentLabel, setSentimentLabel] = useState<string | null>(null);
   const [sentimentScore, setSentimentScore] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const [moods, setMoods] = useState<EmotionHistory[]>([]);
 
   const { initialText } = useLocalSearchParams<{ initialText?: string }>();
 
@@ -73,8 +77,24 @@ export default function JournalScreen() {
     }
   }, [pulseCount, sentimentLabel]);
 
+  useEffect(() => {
+  const loadMoods = async () => {
+    setLoading(true);
+    const result = await fetchRecentMoods();
+    if (result) {
+      setMoods(result);
+    }
+  };
+  loadMoods();
+  setLoading(false);
+}, []);
+
   return (
-    <View style={styles.screen}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.heroCard}>
         <Text style={styles.kicker}>Journal Saved</Text>
         <Text style={styles.title}>Your reflection is in.</Text>
@@ -113,9 +133,24 @@ export default function JournalScreen() {
             month.
           </Text>
         )}
+
+        {!loading && 
+        <View style={styles.moodsList}>
+          <Text style={styles.pulseTitle}>Your emotions from the past 1 week</Text>
+        {moods.map((mood, index) => (
+          <View key={index}>
+            <Text style={styles.moodDate}>
+              {new Date(mood.created_at).toLocaleDateString()}
+            </Text>
+            <Text>You logged: {mood.journal_log}</Text>
+            <Text>Emotion detected: {mood.sentiment}</Text>
+          </View>
+        ))}
+        </View>}
+
       </View>
       <EmotionRecorder />
-    </View>
+    </ScrollView>
   );
 }
 
@@ -124,6 +159,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f3f6fb",
     padding: 20,
+  },
+  content: {
+    paddingBottom: 24,
     gap: 16,
   },
   heroCard: {
@@ -203,5 +241,17 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: "#64748b",
+  },
+  moodsList: {
+    marginTop: 16,
+    gap: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: "#e2e8f0",
+  },
+  moodDate: {
+    fontSize: 16,
+    marginBottom: 4,
+    fontWeight: "600",
   },
 });
