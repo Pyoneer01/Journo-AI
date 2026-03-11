@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { Color, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -100,7 +100,7 @@ export default function JournalScreen() {
         <Text style={styles.title}>Your reflection is in.</Text>
         {!!sentimentLabel && (
           <Text style={styles.moodChip}>
-            Mood: {sentimentLabel}
+            Mood detected: {sentimentLabel}
             {sentimentScore !== null ? ` (${sentimentScore})` : ""}
           </Text>
         )}
@@ -138,12 +138,12 @@ export default function JournalScreen() {
         <View style={styles.moodsList}>
           <Text style={styles.pulseTitle}>Your emotions from the past 1 week</Text>
         {moods.map((mood, index) => (
-          <View key={index}>
-            <Text style={styles.moodDate}>
+          <View key={index} style={styles.moodEntry}>
+            <Text style={styles.kicker}>
               {new Date(mood.created_at).toLocaleDateString()}
             </Text>
-            <Text>You logged: {mood.journal_log}</Text>
-            <Text>Emotion detected: {mood.sentiment}</Text>
+            <Text style={styles.moodLog}>You logged: {mood.journal_log}</Text>
+            <Text style={styles.moodLog}>Emotion detected: {mood.sentiment}</Text>
           </View>
         ))}
         </View>}
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   kicker: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: "700",
     color: "#93c5fd",
     textTransform: "uppercase",
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     borderColor: "rgba(147, 197, 253, 0.4)",
     color: "#dbeafe",
     fontWeight: "700",
-    fontSize: 13,
+    fontSize: 18,
   },
   pulseCard: {
     backgroundColor: "#ffffff",
@@ -254,4 +254,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     fontWeight: "600",
   },
+  moodEntry: {
+    backgroundColor: "#0f172a",
+    padding: 12,
+    borderRadius: 12,
+  },
+  moodLog:{
+    color: "#ffffff",
+    fontSize: 12,
+  }
 });
