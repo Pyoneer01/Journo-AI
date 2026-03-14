@@ -2,13 +2,14 @@ from pydantic import BaseModel
 from backend.service.sentiment_analysis import analyze_text_sentiment, analyze_text_sentiment_complex
 from backend.service.speech_emotion_recognition import predict_emotion
 from fastapi import APIRouter, File, UploadFile
+from fastapi.concurrency import run_in_threadpool
 
 router = APIRouter(prefix="/api/v1", tags=["sentiment"])
 
 
 class SentimentRequest(BaseModel):
     text: str
-
+    
 
 @router.get("/health")
 def health_check() -> dict[str, str]:
@@ -27,6 +28,6 @@ def analyze_sentiment(payload: SentimentRequest) -> dict[str, str | float]:
 async def analyze_audio(file: UploadFile = File(...)):
     audio_bytes = await file.read()
 
-    emotion = predict_emotion(audio_bytes)
+    emotion = await run_in_threadpool(predict_emotion, audio_bytes)
 
     return {"emotion": emotion}

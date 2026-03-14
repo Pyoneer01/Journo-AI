@@ -1,5 +1,5 @@
-import { Color, useLocalSearchParams } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { Color, useLocalSearchParams, useRouter } from "expo-router";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -14,7 +14,7 @@ import {
   recordMood,
 } from "../../services/moodService";
 import { analyzeSentiment } from "../../services/sentimentService";
-import { EmotionRecorder } from "@/components/emotionRecorder";
+import { EmotionRecorder } from "@/components/EmotionRecorder";
 import { EmotionHistory } from "@/enums/moodTypes";
 
 export default function JournalScreen() {
@@ -24,6 +24,9 @@ export default function JournalScreen() {
   const [loading, setLoading] = useState(false);
   const [moods, setMoods] = useState<EmotionHistory[]>([]);
 
+  const router = useRouter();
+  const handledEntryRef = useRef<string | null>(null);
+
   const { initialText } = useLocalSearchParams<{ initialText?: string }>();
 
   const entryText = Array.isArray(initialText)
@@ -31,12 +34,20 @@ export default function JournalScreen() {
     : initialText ?? "";
 
   useEffect(() => {
-    if (!entryText.trim()) {
+    const trimmed = entryText.trim();
+    if (!trimmed) {
       return;
     }
 
-    fetchSentimentAndCommunityCount(entryText);
-  }, [entryText]);
+    if (handledEntryRef.current === trimmed) {
+      //bypass if the same entry is already handled to avoid duplicate processing on re-renders
+      return;
+    }
+
+    handledEntryRef.current = trimmed;
+    fetchSentimentAndCommunityCount(trimmed);
+    router.replace({ pathname: "/journal" });
+  }, [entryText, router]);
 
   const fetchSentimentAndCommunityCount = async (text: string) => {
     setLoading(true);

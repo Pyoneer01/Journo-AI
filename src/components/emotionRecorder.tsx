@@ -52,7 +52,6 @@ export const EmotionRecorder: React.FC = () => {
       );
 
       const result = await response.json();
-
       setEmotion(result.emotion);
     };
 

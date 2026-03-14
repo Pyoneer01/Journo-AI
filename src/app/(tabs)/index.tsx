@@ -1,9 +1,9 @@
-import { HelloWave } from "@/components/hello-wave";
-import ParallaxScrollView from "@/components/parallax-scroll-view";
-import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
-import { useEffect, useState } from "react";
+import { HelloWave } from "@/components/HelloWave";
+import ParallaxScrollView from "@/components/ParallaxScrollView";
+import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
 import { supabase } from "@/lib/supabase";
+import { useEffect, useState } from "react";
 import {
   Image,
   StyleSheet,
@@ -16,7 +16,6 @@ import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
 export default function HomeScreen() {
-  
   const router = useRouter();
   const [entry, setEntry] = useState("");
   const [username, setUsername] = useState("");
@@ -32,7 +31,6 @@ export default function HomeScreen() {
 
     return () => sub.subscription.unsubscribe();
   }, []);
-
 
   const handleSave = async () => {
     if (!entry.trim()) return;
@@ -76,9 +74,9 @@ export default function HomeScreen() {
           <View>
             <ThemedText style={styles.insightTitle}>Edge AI Active</ThemedText>
             <ThemedText style={styles.insightSub}>
-              { username ? 
-              `What's on your mind, ${username}?` 
-              : "What's on your mind?"}
+              {username
+                ? `What's on your mind, ${username}?`
+                : "What's on your mind?"}
             </ThemedText>
           </View>
         </View>
