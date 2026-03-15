@@ -38,11 +38,11 @@ labels = model.config.id2label
 #         return wav_file
     
 
-async def convert_webm_to_wav(file):
+def convert_webm_to_wav(audio_bytes):
 
     # create temp webm file
     with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as webm_file:
-        webm_file.write(await file.read())
+        webm_file.write(audio_bytes)
         webm_path = webm_file.name
 
     wav_path = webm_path.replace(".webm", ".wav")
@@ -59,14 +59,14 @@ async def convert_webm_to_wav(file):
         wav_path
     ], check=True, capture_output=True)
 
-    print("Subprocess output is ", result.stdout)
-    print("Subprocess error is ", result.stderr)
+    # print("Subprocess output is ", result.stdout)
+    # print("Subprocess error is ", result.stderr)
 
     return wav_path
 
-async def predict_emotion(audio_bytes):
+def predict_emotion(audio_bytes):
 
-    wav_file = await convert_webm_to_wav(audio_bytes)
+    wav_file = convert_webm_to_wav(audio_bytes)
 
     audio, sr = librosa.load(wav_file, sr=16000)
 
@@ -77,4 +77,8 @@ async def predict_emotion(audio_bytes):
 
     predicted = torch.argmax(logits).item()
 
-    return labels[predicted]
+    model_output = labels[predicted]
+
+    output_map = {"neu": "neutral", "hap": "happy", "ang": "angry", "sad":"sad"} 
+
+    return output_map.get(model_output, "neutral")

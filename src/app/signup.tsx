@@ -27,7 +27,7 @@ export default function SignupScreen() {
     }
 
     Alert.alert("Success", "Account created!");
-    router.replace("./(tabs)/index"); // Go back to home 
+    router.replace("/"); // Go back to home 
   };
 
   return (

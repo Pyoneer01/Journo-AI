@@ -33,7 +33,10 @@ export default function HomeScreen() {
   }, []);
 
   const handleSave = async () => {
-    if (!entry.trim()) return;
+    if (!entry.trim()){
+      console.log("Empty entry, not saving");
+      return;
+    }
     try {
       router.push({
         pathname: "/journal",

@@ -34,41 +34,50 @@ export default function JournalScreen() {
     : initialText ?? "";
 
   useEffect(() => {
-    const trimmed = entryText.trim();
-    if (!trimmed) {
+    const userEntry = entryText.trim();
+    if (!userEntry) {
       return;
     }
 
-    if (handledEntryRef.current === trimmed) {
+    if (handledEntryRef.current === userEntry) {
       //bypass if the same entry is already handled to avoid duplicate processing on re-renders
       return;
     }
 
-    handledEntryRef.current = trimmed;
-    fetchSentimentAndCommunityCount(trimmed);
+    handledEntryRef.current = userEntry;
+
+    const run = async () => {
+      const label = await updateSentimentCommunityCount(userEntry);
+      if (label) {
+        await fetchSentimentAndCommunityCount(label);
+      }
+    };
+
+    run();
     router.replace({ pathname: "/journal" });
   }, [entryText, router]);
 
-  const fetchSentimentAndCommunityCount = async (text: string) => {
+  const updateSentimentCommunityCount = async (text: string) => {
     setLoading(true);
-
     const sentiment = await analyzeSentiment(text);
 
     if (!sentiment) {
-      setLoading(false);
-      return;
+      console.error("Sentiment analysis failed, cannot update community count");
     }
+    setSentimentLabel(sentiment?.label ?? null);
+    setSentimentScore(sentiment?.score ?? null);
 
-    setSentimentLabel(sentiment.label);
-    setSentimentScore(sentiment.score);
-
-    const recorded = await recordMood(text, sentiment.label);
+    const recorded = await recordMood(text, sentiment?.label ?? null);
     if (!recorded) {
-      setLoading(false);
-      return;
+      console.error("Error recording mood");
     }
+    setLoading(false);
+    return sentiment?.label ?? null;
+  };
 
-    const count = await fetchCommunityPulseCount(sentiment.label);
+  const fetchSentimentAndCommunityCount = async (label: string) => {
+    setLoading(true);
+    const count = await fetchCommunityPulseCount(label);
     if (count !== null) {
       setPulseCount(count);
     }
@@ -76,29 +85,29 @@ export default function JournalScreen() {
     setLoading(false);
   };
 
-  useEffect(() => {
-    if (pulseCount !== null && sentimentLabel) {
-      Alert.alert(
-        "Mood Recorded!",
-        `You and ${Math.max(
-          pulseCount - 1,
-          0
-        )} others felt ${sentimentLabel} this month.`
-      );
-    }
-  }, [pulseCount, sentimentLabel]);
+  // useEffect(() => {
+  //   if (pulseCount !== null && sentimentLabel) {
+  //     Alert.alert(
+  //       "Mood Recorded!",
+  //       `You and ${Math.max(
+  //         pulseCount - 1,
+  //         0
+  //       )} others felt ${sentimentLabel} this month.`
+  //     );
+  //   }
+  // }, [pulseCount, sentimentLabel]);
 
   useEffect(() => {
-  const loadMoods = async () => {
-    setLoading(true);
-    const result = await fetchRecentMoods();
-    if (result) {
-      setMoods(result);
-    }
-  };
-  loadMoods();
-  setLoading(false);
-}, []);
+    const loadMoods = async () => {
+      setLoading(true);
+      const result = await fetchRecentMoods();
+      if (result) {
+        setMoods(result);
+      }
+      setLoading(false);
+    };
+    loadMoods();
+  }, []);
 
   return (
     <ScrollView

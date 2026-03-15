@@ -60,6 +60,7 @@ export const EmotionRecorder: React.FC = () => {
 
   return (
     <div style={styles.wrapper}>
+      <h2>Capture your emotions through voice </h2>
       <div style={styles.circle}>
         {!recording ? (
           <button onClick={startRecording} style={styles.micButton}>
@@ -102,7 +103,7 @@ export const EmotionRecorder: React.FC = () => {
 
       {emotion && (
         <div style={styles.emotion}>
-          <strong>Detected Emotion:</strong> {emotion}
+          <strong>Based on the audio recording, you seem:</strong> {emotion}
         </div>
       )}
     </div>
@@ -147,6 +148,7 @@ const styles: Record<string, React.CSSProperties> = {
     letterSpacing: "0.02em"
   },
   emotion: {
-    marginTop: "8px"
+    marginTop: "8px",
+    fontSize: "20px",
   }
 };

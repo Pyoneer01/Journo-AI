@@ -12,7 +12,7 @@ const fetchUser = async () => {
   return user;
 };
 
-export const recordMood = async (text: string, emotion_label: string): Promise<boolean> => {
+export const recordMood = async (text: string, emotion_label: string|null): Promise<boolean> => {
 
   const user = await fetchUser();
   if (!user) {
