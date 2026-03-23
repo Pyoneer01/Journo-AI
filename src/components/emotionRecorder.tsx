@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import {Text} from "react-native";
 
 const SENTIMENT_API_BASE_URL =
   process.env.EXPO_PUBLIC_SENTIMENT_API_URL ?? "http://127.0.0.1:8000";
@@ -60,7 +61,9 @@ export const EmotionRecorder: React.FC = () => {
 
   return (
     <div style={styles.wrapper}>
-      <h2>Capture your emotions through voice </h2>
+      <Text style={{ fontSize: 24, fontWeight: 'bold' }}>
+        Capture your emotions through voice
+      </Text>
       <div style={styles.circle}>
         {!recording ? (
           <button onClick={startRecording} style={styles.micButton}>
@@ -100,12 +103,13 @@ export const EmotionRecorder: React.FC = () => {
           </button>
         )}
       </div>
-
-      {emotion && (
-        <div style={styles.emotion}>
-          <strong>Based on the audio recording, you seem:</strong> {emotion}
-        </div>
-      )}
+      <Text >
+        {emotion && (
+          <div style={styles.emotion}>
+            <strong>Based on the audio recording, you seem:</strong> {emotion}
+          </div>
+        )}
+      </Text>
     </div>
   );
 };

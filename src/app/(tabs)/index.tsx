@@ -14,11 +14,14 @@ import {
 
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useThemeColor } from "@/hooks/use-theme-color";
 
 export default function HomeScreen() {
   const router = useRouter();
   const [entry, setEntry] = useState("");
   const [username, setUsername] = useState("");
+
+  const textColor = useThemeColor({}, 'text');
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -86,7 +89,8 @@ export default function HomeScreen() {
 
         {/* The Journal Input */}
         <TextInput
-          style={styles.journalInput}
+          style={[styles.journalInput,
+              {color: textColor}]}
           placeholder="What’s on your mind?"
           placeholderTextColor="#9ca3af"
           multiline
@@ -146,7 +150,7 @@ const styles = StyleSheet.create({
   journalInput: {
     minHeight: 150,
     fontSize: 16,
-    color: "white",
+    // color: "white",
     backgroundColor: "rgba(150, 150, 150, 0.05)",
     borderRadius: 12,
     padding: 16,
