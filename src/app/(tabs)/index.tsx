@@ -2,22 +2,24 @@ import { HelloWave } from "@/components/hello-wave";
 import ParallaxScrollView from "@/components/parallax-scroll-view";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { useEffect, useState } from "react";
+import { Colors, FontSizes, Radius, Shadows, Spacing } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
-import {
-  Image,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import {
+    Image,
+    StyleSheet,
+    TextInput,
+    TouchableOpacity,
+    View,
+    useColorScheme,
+} from "react-native";
 
 export default function HomeScreen() {
-  
   const router = useRouter();
+  const colorScheme = useColorScheme();
+  const colors = colorScheme === "dark" ? Colors.dark : Colors.light;
   const [entry, setEntry] = useState("");
   const [username, setUsername] = useState("");
 
@@ -33,7 +35,6 @@ export default function HomeScreen() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-
   const handleSave = async () => {
     if (!entry.trim()) return;
     try {
@@ -47,6 +48,28 @@ export default function HomeScreen() {
     setEntry("");
   };
 
+  const dynamicStyles = {
+    insightCard: {
+      ...styles.insightCard,
+      backgroundColor: `${colors.primary}15`,
+      borderColor: `${colors.primary}30`,
+    },
+    insightTitle: {
+      ...styles.insightTitle,
+      color: colors.primary,
+    },
+    journalInput: {
+      ...styles.journalInput,
+      color: colors.text,
+      backgroundColor: colors.backgroundAlt,
+      borderColor: colors.border,
+    },
+    saveButton: {
+      ...styles.saveButton,
+      backgroundColor: colors.primary,
+    },
+  };
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: "#D1E8FF", dark: "#1D3D47" }}
@@ -58,44 +81,55 @@ export default function HomeScreen() {
       }
     >
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Journal</ThemedText>
+        <ThemedText variant="h2">Journal</ThemedText>
         <HelloWave />
       </ThemedView>
 
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Today’s Reflection</ThemedText>
+        <ThemedText variant="subtitle">Today&apos;s Reflection</ThemedText>
 
-        {/* Sentiment Insight Card - The "AI" Placeholder */}
-        <View style={styles.insightCard}>
+        {/* AI Insight Card */}
+        <View style={dynamicStyles.insightCard}>
           <Feather
             name="cpu"
             size={20}
-            color="#6366f1"
+            color={colors.primary}
             style={{ marginRight: 10 }}
           />
-          <View>
-            <ThemedText style={styles.insightTitle}>Edge AI Active</ThemedText>
-            <ThemedText style={styles.insightSub}>
-              { username ? 
-              `What's on your mind, ${username}?` 
-              : "What's on your mind?"}
+          <View style={{ flex: 1 }}>
+            <ThemedText
+              variant="bodySm"
+              weight="semibold"
+              style={dynamicStyles.insightTitle}
+            >
+              Edge AI Active
+            </ThemedText>
+            <ThemedText variant="bodySm" color="muted">
+              {username
+                ? `What's on your mind, ${username}?`
+                : "What's on your mind?"}
             </ThemedText>
           </View>
         </View>
 
-        {/* The Journal Input */}
-        <TextInput
-          style={styles.journalInput}
-          placeholder="What’s on your mind?"
-          placeholderTextColor="#9ca3af"
-          multiline
-          value={entry}
-          onChangeText={setEntry}
-        />
+        {/* Journal Input */}
+        <View style={dynamicStyles.journalInput}>
+          <TextInput
+            style={[styles.inputText, { color: colors.text }]}
+            placeholder="What's on your mind? Share your thoughts, feelings, and emotions..."
+            placeholderTextColor={colors.muted}
+            multiline
+            numberOfLines={6}
+            value={entry}
+            onChangeText={setEntry}
+          />
+        </View>
 
         {/* Action Button */}
-        <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-          <ThemedText style={styles.saveButtonText}>Save Entry</ThemedText>
+        <TouchableOpacity style={dynamicStyles.saveButton} onPress={handleSave}>
+          <ThemedText style={styles.saveButtonText} weight="semibold">
+            Save Entry
+          </ThemedText>
           <Feather name="arrow-right" size={18} color="white" />
         </TouchableOpacity>
       </ThemedView>
@@ -107,14 +141,14 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    marginHorizontal: 16,
-    marginTop: 16,
+    gap: Spacing.sm,
+    marginHorizontal: Spacing.md,
+    marginTop: Spacing.md,
   },
   stepContainer: {
-    gap: 12,
-    marginBottom: 8,
-    paddingHorizontal: 16,
+    gap: Spacing.md,
+    marginBottom: Spacing.lg,
+    paddingHorizontal: Spacing.md,
   },
   headerIcon: {
     height: "100%",
@@ -126,45 +160,40 @@ const styles = StyleSheet.create({
   insightCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(99, 102, 241, 0.1)",
-    padding: 12,
-    borderRadius: 12,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: "rgba(99, 102, 241, 0.2)",
-    marginTop: 8,
+    marginTop: Spacing.sm,
+    ...Shadows.sm,
   },
   insightTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#6366f1",
-  },
-  insightSub: {
-    fontSize: 12,
-    opacity: 0.7,
+    fontSize: FontSizes.sm,
+    fontWeight: "600",
+    marginBottom: 2,
   },
   journalInput: {
-    minHeight: 150,
-    fontSize: 16,
-    color: "white",
-    backgroundColor: "rgba(150, 150, 150, 0.05)",
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: Radius.md,
+    marginTop: Spacing.md,
+    borderWidth: 1,
+    ...Shadows.sm,
+  },
+  inputText: {
+    padding: Spacing.md,
+    fontSize: FontSizes.md,
     textAlignVertical: "top",
-    marginTop: 8,
   },
   saveButton: {
-    backgroundColor: "#6366f1",
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    padding: 16,
-    borderRadius: 12,
-    marginTop: 10,
-    gap: 8,
+    padding: Spacing.md,
+    borderRadius: Radius.md,
+    marginTop: Spacing.md,
+    gap: Spacing.sm,
+    ...Shadows.md,
   },
   saveButtonText: {
     color: "white",
-    fontWeight: "bold",
-    fontSize: 16,
+    fontSize: FontSizes.md,
   },
 });

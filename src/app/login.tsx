@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
@@ -9,13 +10,22 @@ import {
   Text,
   TextInput,
   View,
+  useColorScheme,
 } from "react-native";
-import { router } from "expo-router";
+import {
+  Colors,
+  FontSizes,
+  Radius,
+  Shadows,
+  Spacing,
+} from "../constants/theme";
 import { signInUser } from "../services/authService";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const colorScheme = useColorScheme();
+  const colors = colorScheme === "dark" ? Colors.dark : Colors.light;
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -30,45 +40,71 @@ export default function LoginScreen() {
       return;
     }
 
-    // Redirect to tabs
     router.replace("./(tabs)/index");
   };
 
+  const dynamicStyles = {
+    screen: { ...styles.screen, backgroundColor: colors.background },
+    card: { ...styles.card, backgroundColor: colors.background },
+    title: { ...styles.title, color: colors.text },
+    subtitle: { ...styles.subtitle, color: colors.muted },
+    inputContainer: {
+      ...styles.inputContainer,
+      borderColor: colors.border,
+      backgroundColor: colors.backgroundAlt,
+    },
+    input: { ...styles.input, color: colors.text },
+    primaryButton: { ...styles.primaryButton, backgroundColor: colors.primary },
+    primaryButtonText: styles.primaryButtonText,
+    link: { ...styles.link, color: colors.primary },
+  };
+
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView style={dynamicStyles.screen}>
       <KeyboardAvoidingView
         style={styles.container}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <View style={styles.card}>
-          <Text style={styles.title}>Welcome Back</Text>
-          <Text style={styles.subtitle}>Login to continue your journaling journey.</Text>
+        <View style={dynamicStyles.card}>
+          <Text style={dynamicStyles.title}>Welcome Back</Text>
+          <Text style={dynamicStyles.subtitle}>
+            Continue your journaling journey
+          </Text>
 
-          <TextInput
-            placeholder="Email"
-            placeholderTextColor="#7a869a"
-            autoCapitalize="none"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-            style={styles.input}
-          />
+          <View style={dynamicStyles.inputContainer}>
+            <TextInput
+              placeholder="Email"
+              placeholderTextColor={colors.muted}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              value={email}
+              onChangeText={setEmail}
+              style={dynamicStyles.input}
+            />
+          </View>
 
-          <TextInput
-            placeholder="Password"
-            placeholderTextColor="#7a869a"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-            style={styles.input}
-          />
+          <View style={dynamicStyles.inputContainer}>
+            <TextInput
+              placeholder="Password"
+              placeholderTextColor={colors.muted}
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+              style={dynamicStyles.input}
+            />
+          </View>
 
-          <Pressable style={styles.primaryButton} onPress={handleLogin}>
-            <Text style={styles.primaryButtonText}>Login</Text>
+          <Pressable
+            style={[dynamicStyles.primaryButton, styles.primaryButton]}
+            onPress={handleLogin}
+          >
+            <Text style={dynamicStyles.primaryButtonText}>Sign In</Text>
           </Pressable>
 
           <Pressable onPress={() => router.push("/signup")}>
-            <Text style={styles.link}>Don&apos;t have an account? Sign up</Text>
+            <Text style={dynamicStyles.link}>
+              Don&apos;t have an account? Create one
+            </Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -79,63 +115,56 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#edf3ff",
   },
   container: {
     flex: 1,
     justifyContent: "center",
-    paddingHorizontal: 24,
+    paddingHorizontal: Spacing.lg,
   },
   card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 20,
-    padding: 24,
-    shadowColor: "#1b2a5c",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    elevation: 4,
+    borderRadius: Radius.lg,
+    padding: Spacing.lg,
+    ...Shadows.md,
   },
   title: {
-    fontSize: 30,
+    fontSize: FontSizes.xl,
     fontWeight: "700",
-    color: "#0d1b4c",
     textAlign: "center",
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   subtitle: {
-    fontSize: 14,
-    color: "#51617f",
+    fontSize: FontSizes.sm,
     textAlign: "center",
-    marginBottom: 22,
+    marginBottom: Spacing.lg,
+  },
+  inputContainer: {
+    borderWidth: 1,
+    borderRadius: Radius.md,
+    paddingHorizontal: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   input: {
-    borderWidth: 1,
-    borderColor: "#d7dff0",
-    backgroundColor: "#f7f9ff",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 14,
-    borderRadius: 12,
-    fontSize: 16,
-    color: "#14244b",
+    height: 48,
+    fontSize: FontSizes.md,
+    paddingVertical: Spacing.sm,
   },
   primaryButton: {
-    backgroundColor: "#315bf3",
-    paddingVertical: 13,
-    borderRadius: 12,
-    marginTop: 4,
+    paddingVertical: Spacing.md,
+    borderRadius: Radius.md,
     alignItems: "center",
+    marginTop: Spacing.md,
+    marginBottom: Spacing.md,
   },
   primaryButtonText: {
     color: "#fff",
-    fontSize: 16,
+    fontSize: FontSizes.md,
     fontWeight: "700",
   },
   link: {
-    marginTop: 18,
-    color: "#315bf3",
+    marginTop: Spacing.sm,
     textAlign: "center",
+    fontSize: FontSizes.sm,
     fontWeight: "600",
+    paddingVertical: Spacing.sm,
   },
 });

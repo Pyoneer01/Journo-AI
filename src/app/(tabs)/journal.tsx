@@ -1,23 +1,27 @@
-import { Color, useLocalSearchParams } from "expo-router";
+import { EmotionRecorder } from "@/components/emotionRecorder";
+import { Colors, FontSizes, Radius, Shadows, Spacing } from "@/constants/theme";
+import { EmotionHistory } from "@/enums/moodTypes";
+import { useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    ActivityIndicator,
+    Alert,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+    useColorScheme,
 } from "react-native";
 import {
-  fetchCommunityPulseCount,
-  fetchRecentMoods,
-  recordMood,
+    fetchCommunityPulseCount,
+    fetchRecentMoods,
+    recordMood,
 } from "../../services/moodService";
 import { analyzeSentiment } from "../../services/sentimentService";
-import { EmotionRecorder } from "@/components/emotionRecorder";
-import { EmotionHistory } from "@/enums/moodTypes";
 
 export default function JournalScreen() {
+  const colorScheme = useColorScheme();
+  const colors = colorScheme === "dark" ? Colors.dark : Colors.light;
   const [pulseCount, setPulseCount] = useState<number | null>(null);
   const [sentimentLabel, setSentimentLabel] = useState<string | null>(null);
   const [sentimentScore, setSentimentScore] = useState<number | null>(null);
@@ -27,8 +31,8 @@ export default function JournalScreen() {
   const { initialText } = useLocalSearchParams<{ initialText?: string }>();
 
   const entryText = Array.isArray(initialText)
-    ? initialText[0] ?? ""
-    : initialText ?? "";
+    ? (initialText[0] ?? "")
+    : (initialText ?? "");
 
   useEffect(() => {
     if (!entryText.trim()) {
@@ -71,48 +75,61 @@ export default function JournalScreen() {
         "Mood Recorded!",
         `You and ${Math.max(
           pulseCount - 1,
-          0
-        )} others felt ${sentimentLabel} this month.`
+          0,
+        )} others felt ${sentimentLabel} this month.`,
       );
     }
   }, [pulseCount, sentimentLabel]);
 
   useEffect(() => {
-  const loadMoods = async () => {
-    setLoading(true);
-    const result = await fetchRecentMoods();
-    if (result) {
-      setMoods(result);
-    }
-  };
-  loadMoods();
-  setLoading(false);
-}, []);
+    const loadMoods = async () => {
+      setLoading(true);
+      const result = await fetchRecentMoods();
+      if (result) {
+        setMoods(result);
+      }
+    };
+    loadMoods();
+    setLoading(false);
+  }, []);
 
   return (
     <ScrollView
-      style={styles.screen}
+      style={[styles.screen, { backgroundColor: colors.background }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.heroCard}>
-        <Text style={styles.kicker}>Journal Saved</Text>
-        <Text style={styles.title}>Your reflection is in.</Text>
+      <View style={[styles.heroCard, { backgroundColor: colors.primaryDark }]}>
+        <Text style={[styles.kicker, { color: colors.primaryLight }]}>
+          Journal Saved
+        </Text>
+        <Text style={[styles.title, { color: colors.text }]}>
+          Your reflection is in.
+        </Text>
         {!!sentimentLabel && (
-          <Text style={styles.moodChip}>
+          <Text
+            style={[styles.moodChip, { borderColor: `${colors.primary}40` }]}
+          >
             Mood detected: {sentimentLabel}
             {sentimentScore !== null ? ` (${sentimentScore})` : ""}
           </Text>
         )}
       </View>
 
-      <View style={styles.pulseCard}>
-        <Text style={styles.pulseTitle}>Community Pulse</Text>
+      <View
+        style={[
+          styles.pulseCard,
+          { backgroundColor: colors.background, borderColor: colors.border },
+        ]}
+      >
+        <Text style={[styles.pulseTitle, { color: colors.text }]}>
+          Community Pulse
+        </Text>
 
         {loading && (
           <View style={styles.loadingRow}>
-            <ActivityIndicator size="small" color="#2563eb" />
-            <Text style={styles.loadingText}>
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text style={[styles.loadingText, { color: colors.muted }]}>
               Analyzing sentiment and checking similar entries...
             </Text>
           </View>
@@ -120,34 +137,48 @@ export default function JournalScreen() {
 
         {!loading && pulseCount !== null && (
           <>
-            <Text style={styles.pulseCount}>{pulseCount}</Text>
-            <Text style={styles.pulseSub}>
+            <Text style={[styles.pulseCount, { color: colors.primary }]}>
+              {pulseCount}
+            </Text>
+            <Text style={[styles.pulseSub, { color: colors.muted }]}>
               people reported a similar mood this month.
             </Text>
           </>
         )}
 
         {!loading && pulseCount === null && (
-          <Text style={styles.emptyState}>
+          <Text style={[styles.emptyState, { color: colors.muted }]}>
             No community data yet for this mood. You might be the first this
             month.
           </Text>
         )}
 
-        {!loading && 
-        <View style={styles.moodsList}>
-          <Text style={styles.pulseTitle}>Your emotions from the past 1 week</Text>
-        {moods.map((mood, index) => (
-          <View key={index} style={styles.moodEntry}>
-            <Text style={styles.kicker}>
-              {new Date(mood.created_at).toLocaleDateString()}
+        {!loading && (
+          <View style={styles.moodsList}>
+            <Text style={[styles.pulseTitle, { color: colors.text }]}>
+              Your emotions from the past 1 week
             </Text>
-            <Text style={styles.moodLog}>You logged: {mood.journal_log}</Text>
-            <Text style={styles.moodLog}>Emotion detected: {mood.sentiment}</Text>
+            {moods.map((mood, index) => (
+              <View
+                key={index}
+                style={[
+                  styles.moodEntry,
+                  { backgroundColor: colors.backgroundAlt },
+                ]}
+              >
+                <Text style={[styles.kicker, { color: colors.primary }]}>
+                  {new Date(mood.created_at).toLocaleDateString()}
+                </Text>
+                <Text style={[styles.moodLog, { color: colors.text }]}>
+                  You logged: {mood.journal_log}
+                </Text>
+                <Text style={[styles.moodLog, { color: colors.text }]}>
+                  Emotion detected: {mood.sentiment}
+                </Text>
+              </View>
+            ))}
           </View>
-        ))}
-        </View>}
-
+        )}
       </View>
       <EmotionRecorder />
     </ScrollView>
@@ -157,110 +188,90 @@ export default function JournalScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#f3f6fb",
-    padding: 20,
+    padding: Spacing.md,
   },
   content: {
-    paddingBottom: 24,
-    gap: 16,
+    paddingBottom: Spacing.lg,
+    gap: Spacing.md,
   },
   heroCard: {
-    backgroundColor: "#0f172a",
-    borderRadius: 18,
-    padding: 18,
-    shadowColor: "#0f172a",
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 4,
+    borderRadius: Radius.lg,
+    padding: Spacing.md,
+    ...Shadows.md,
   },
   kicker: {
-    fontSize: 14,
+    fontSize: FontSizes.xs,
     fontWeight: "700",
-    color: "#93c5fd",
     textTransform: "uppercase",
     letterSpacing: 0.8,
-    marginBottom: 6,
+    marginBottom: Spacing.xs,
   },
   title: {
-    fontSize: 24,
+    fontSize: FontSizes.xl,
     fontWeight: "800",
-    color: "#ffffff",
-    lineHeight: 30,
+    lineHeight: FontSizes.xl * 1.25,
   },
   moodChip: {
     alignSelf: "flex-start",
-    marginTop: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(147, 197, 253, 0.18)",
+    marginTop: Spacing.md,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing.xs,
+    borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: "rgba(147, 197, 253, 0.4)",
-    color: "#dbeafe",
     fontWeight: "700",
-    fontSize: 18,
+    fontSize: FontSizes.md,
   },
   pulseCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 18,
-    padding: 18,
+    borderRadius: Radius.lg,
+    padding: Spacing.md,
     borderWidth: 1,
-    borderColor: "#e2e8f0",
     minHeight: 180,
     justifyContent: "center",
+    ...Shadows.sm,
   },
   pulseTitle: {
-    fontSize: 14,
+    fontSize: FontSizes.sm,
     fontWeight: "700",
-    color: "#334155",
-    marginBottom: 12,
+    marginBottom: Spacing.sm,
   },
   loadingRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: Spacing.sm,
   },
   loadingText: {
-    fontSize: 14,
-    color: "#475569",
+    fontSize: FontSizes.sm,
   },
   pulseCount: {
-    fontSize: 44,
+    fontSize: FontSizes.xxxl,
     fontWeight: "800",
-    color: "#2563eb",
-    lineHeight: 48,
+    lineHeight: FontSizes.xxxl * 1.1,
   },
   pulseSub: {
-    marginTop: 6,
-    fontSize: 15,
-    lineHeight: 22,
-    color: "#475569",
+    marginTop: Spacing.xs,
+    fontSize: FontSizes.md,
+    lineHeight: FontSizes.md * 1.5,
   },
   emptyState: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: "#64748b",
+    fontSize: FontSizes.md,
+    lineHeight: FontSizes.md * 1.5,
   },
   moodsList: {
-    marginTop: 16,
-    gap: 12,
-    paddingTop: 12,
+    marginTop: Spacing.md,
+    gap: Spacing.sm,
+    paddingTop: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: "#e2e8f0",
   },
   moodDate: {
-    fontSize: 16,
-    marginBottom: 4,
+    fontSize: FontSizes.md,
+    marginBottom: Spacing.xs,
     fontWeight: "600",
   },
   moodEntry: {
-    backgroundColor: "#0f172a",
-    padding: 12,
-    borderRadius: 12,
+    padding: Spacing.sm,
+    borderRadius: Radius.md,
   },
-  moodLog:{
-    color: "#ffffff",
-    fontSize: 12,
-  }
+  moodLog: {
+    fontSize: FontSizes.xs,
+  },
 });
