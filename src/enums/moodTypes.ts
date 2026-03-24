@@ -4,3 +4,14 @@ export interface EmotionHistory {
   sentiment_score: number;
   created_at: string;
 }
+
+export type MoodStats = {
+  totalUniqueUsers: number;
+  totalMoodEntries: number;
+};
+
+export type EmotionResponse = {
+  label: string;
+  score: number;
+  suggestion: string;
+};

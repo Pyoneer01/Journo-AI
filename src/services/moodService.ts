@@ -1,5 +1,5 @@
 import { supabase } from "../lib/supabase";
-import { EmotionHistory } from "../enums/moodTypes";
+import { EmotionHistory, MoodStats } from "../enums/moodTypes";
 
 const fetchUser = async () => {
   const {
@@ -12,7 +12,7 @@ const fetchUser = async () => {
   return user;
 };
 
-export const recordMood = async (text: string, emotion_label: string|null): Promise<boolean> => {
+export const recordMood = async (text: string, emotion_label: string|null, emotion_score: number|null): Promise<boolean> => {
 
   const user = await fetchUser();
   if (!user) {
@@ -23,6 +23,7 @@ export const recordMood = async (text: string, emotion_label: string|null): Prom
     {
       journal_log: text,
       sentiment: emotion_label,
+      sentiment_score: emotion_score,
       user_id: user.id,
     },
   ]);
@@ -37,7 +38,7 @@ export const recordMood = async (text: string, emotion_label: string|null): Prom
 
 export const fetchCommunityPulseCount = async (
   mood: string
-): Promise<number | null> => {
+): Promise<MoodStats | null> => {
   const user = await fetchUser();
   if (!user) {
     return null;
@@ -51,8 +52,14 @@ export const fetchCommunityPulseCount = async (
     return null;
   }
 
-  return data;
+  const result = data?.[0];
+
+    return {
+    totalUniqueUsers: result?.total_unique_users ?? 0,
+    totalMoodEntries: result?.total_mood_entries ?? 0,
+  };
 };
+
 
 export const fetchRecentMoods = async (): Promise<EmotionHistory[] | null> => {
   const {

@@ -1,8 +1,9 @@
-import { Color, useLocalSearchParams, useRouter } from "expo-router";
+import { EmotionRecorder } from "@/components/EmotionRecorder";
+import { EmotionHistory } from "@/enums/moodTypes";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,13 +15,15 @@ import {
   recordMood,
 } from "../../services/moodService";
 import { analyzeSentiment } from "../../services/sentimentService";
-import { EmotionRecorder } from "@/components/EmotionRecorder";
-import { EmotionHistory } from "@/enums/moodTypes";
 
 export default function JournalScreen() {
   const [pulseCount, setPulseCount] = useState<number | null>(null);
+  const [uniqueUsers, setUniqueUsers] = useState<number | null>(null);
   const [sentimentLabel, setSentimentLabel] = useState<string | null>(null);
   const [sentimentScore, setSentimentScore] = useState<number | null>(null);
+  const [sentimentSuggestion, setSentimentSuggestion] = useState<string | null>(
+    null,
+  );
   const [loading, setLoading] = useState(false);
   const [moods, setMoods] = useState<EmotionHistory[]>([]);
 
@@ -30,8 +33,8 @@ export default function JournalScreen() {
   const { initialText } = useLocalSearchParams<{ initialText?: string }>();
 
   const entryText = Array.isArray(initialText)
-    ? initialText[0] ?? ""
-    : initialText ?? "";
+    ? (initialText[0] ?? "")
+    : (initialText ?? "");
 
   useEffect(() => {
     const userEntry = entryText.trim();
@@ -59,6 +62,7 @@ export default function JournalScreen() {
 
   const updateSentimentCommunityCount = async (text: string) => {
     setLoading(true);
+
     const sentiment = await analyzeSentiment(text);
 
     if (!sentiment) {
@@ -66,8 +70,9 @@ export default function JournalScreen() {
     }
     setSentimentLabel(sentiment?.label ?? null);
     setSentimentScore(sentiment?.score ?? null);
+    setSentimentSuggestion(sentiment?.suggestion ?? null);
 
-    const recorded = await recordMood(text, sentiment?.label ?? null);
+    const recorded = await recordMood(text, sentiment?.label ?? null, sentiment?.score ?? null); //just updates database
     if (!recorded) {
       console.error("Error recording mood");
     }
@@ -77,9 +82,10 @@ export default function JournalScreen() {
 
   const fetchSentimentAndCommunityCount = async (label: string) => {
     setLoading(true);
-    const count = await fetchCommunityPulseCount(label);
-    if (count !== null) {
-      setPulseCount(count);
+    const data = await fetchCommunityPulseCount(label);
+    if (data !== null) {
+      setPulseCount(data.totalMoodEntries);
+      setUniqueUsers(data.totalUniqueUsers);
     }
 
     setLoading(false);
@@ -121,7 +127,7 @@ export default function JournalScreen() {
         {!!sentimentLabel && (
           <Text style={styles.moodChip}>
             Mood detected: {sentimentLabel}
-            {sentimentScore !== null ? ` (${sentimentScore})` : ""}
+            {sentimentScore !== null ? ` ( score: ${sentimentScore})` : ""}
           </Text>
         )}
       </View>
@@ -138,14 +144,34 @@ export default function JournalScreen() {
           </View>
         )}
 
+        {!loading && uniqueUsers !== null && (
+          <>
+            <Text style={styles.pulseCount}>{uniqueUsers}</Text>
+            <Text style={styles.pulseSub}>
+              other users reported a similar mood this month.
+            </Text>
+            
+          </>
+        )}
+
         {!loading && pulseCount !== null && (
           <>
             <Text style={styles.pulseCount}>{pulseCount}</Text>
             <Text style={styles.pulseSub}>
-              people reported a similar mood this month.
+              instances of {sentimentLabel} were reported by other users this
+              month.
             </Text>
           </>
         )}
+
+        {!loading && sentimentSuggestion !== null && (
+          <View style={styles.heroCard}>
+            <Text style={styles.kicker}>Suggestion</Text>
+            <Text style={styles.suggestionCard}> 
+               {sentimentSuggestion}
+              </Text>
+          </View>
+        )}  
 
         {!loading && pulseCount === null && (
           <Text style={styles.emptyState}>
@@ -154,21 +180,28 @@ export default function JournalScreen() {
           </Text>
         )}
 
-        {!loading && 
-        <View style={styles.moodsList}>
-          <Text style={styles.pulseTitle}>Your emotions from the past 1 week</Text>
-        {moods.map((mood, index) => (
-          <View key={index} style={styles.moodEntry}>
-            <Text style={styles.kicker}>
-              {new Date(mood.created_at).toLocaleDateString()}
+        {!loading && (
+          <View style={styles.moodsList}>
+            <Text style={styles.pulseTitle}>
+              Your emotions from the past 1 week
             </Text>
-            <Text style={styles.moodLog}>You logged: {mood.journal_log}</Text>
-            <Text style={styles.moodLog}>Emotion detected: {mood.sentiment}</Text>
+            {moods.map((mood, index) => (
+              <View key={index} style={styles.moodEntry}>
+                <Text style={styles.kicker}>
+                  {new Date(mood.created_at).toLocaleDateString()}
+                </Text>
+                <Text style={styles.moodLog}>
+                  You logged: {mood.journal_log}
+                </Text>
+                <Text style={styles.moodLog}>
+                  Emotion detected: {mood.sentiment}
+                </Text>
+              </View>
+            ))}
           </View>
-        ))}
-        </View>}
-
+        )}
       </View>
+
       <EmotionRecorder />
     </ScrollView>
   );
@@ -221,6 +254,11 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 18,
   },
+  suggestionCard: {
+    color: "#dbeafe",
+    fontSize: 20,
+    borderRadius: 18,
+  },
   pulseCard: {
     backgroundColor: "#ffffff",
     borderRadius: 18,
@@ -252,7 +290,7 @@ const styles = StyleSheet.create({
     lineHeight: 48,
   },
   pulseSub: {
-    marginTop: 6,
+    marginBottom: 16,
     fontSize: 15,
     lineHeight: 22,
     color: "#475569",
@@ -279,8 +317,8 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
   },
-  moodLog:{
+  moodLog: {
     color: "#ffffff",
     fontSize: 12,
-  }
+  },
 });
