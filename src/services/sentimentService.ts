@@ -6,12 +6,12 @@ import { EmotionResponse } from "../enums/moodTypes";
 // };
 
 const SENTIMENT_API_BASE_URL =
-  process.env.EXPO_PUBLIC_SENTIMENT_API_URL ?? "http://127.0.0.1:8000";
+  process.env.EXPO_PUBLIC_SENTIMENT_API_URL ?? "http://127.0.0.1:8000"; //localhost if env variable not found
 
 const SENTIMENT_ENDPOINT = "/api/v1/sentiment";
 
 export const analyzeSentiment = async (
-  text: string
+  text: string,
 ): Promise<EmotionResponse | null> => {
   try {
     const response = await fetch(
@@ -22,7 +22,7 @@ export const analyzeSentiment = async (
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ text }),
-      }
+      },
     );
 
     if (!response.ok) {
@@ -36,7 +36,7 @@ export const analyzeSentiment = async (
       console.error("Unexpected sentiment response shape:", data);
       return null;
     }
-    
+
     return data;
   } catch (error) {
     console.error("Failed to analyze sentiment:", error);

@@ -43,7 +43,7 @@ def analyze_text_sentiment(text: str) -> dict[str, str | float]:
 def analyze_text_sentiment_complex(text: str) -> EmotionResponse:
     
     prediction = classifier(text [:512]) 
-    res = max(prediction[0], key=lambda x: x['score']) if prediction and len(prediction) > 0 else None
+    res = max(prediction[0], key=lambda x: x['score']) if prediction and len(prediction) > 0 else None # type: ignore
     print(prediction, res)
     if(res is None):
         EmotionResponse(

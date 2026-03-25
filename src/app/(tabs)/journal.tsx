@@ -1,4 +1,4 @@
-import { EmotionRecorder } from "@/components/EmotionRecorder";
+// import { EmotionRecorder } from "@/components/EmotionRecorder";
 import { EmotionHistory } from "@/enums/moodTypes";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
@@ -202,7 +202,7 @@ export default function JournalScreen() {
         )}
       </View>
 
-      <EmotionRecorder />
+      {/* <EmotionRecorder /> */}
     </ScrollView>
   );
 }
