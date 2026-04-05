@@ -29,6 +29,7 @@ export default function TabLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
       <Tabs.Screen name="journal" options={{ title: 'Journal' }} />
+      <Tabs.Screen name="mood-graph" options={{ title: 'Mood Graph' }} />
     </Tabs>
   );
 }

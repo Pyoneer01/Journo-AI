@@ -1,181 +1,192 @@
-// import React, { useRef, useState } from "react";
-// import {Text, View, Pressable, Platform} from "react-native";
-// import { Audio } from "expo-av";
-// import { StyleSheet } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Text, View, Pressable, Platform } from "react-native";
+import {
+  AudioModule,
+  RecordingPresets,
+  setAudioModeAsync,
+  useAudioRecorder,
+  useAudioRecorderState,
+} from "expo-audio";
+import { StyleSheet } from "react-native";
 
 
-// const SENTIMENT_API_BASE_URL =
-//   process.env.EXPO_PUBLIC_SENTIMENT_API_URL ?? "http://127.0.0.1:8000";
+const SENTIMENT_API_BASE_URL =
+  process.env.EXPO_PUBLIC_SENTIMENT_API_URL ?? "http://127.0.0.1:8000";
 
-// const SPEECH_EMOTION_ENDPOINT = "/api/v1/audio/emotion";
+const SPEECH_EMOTION_ENDPOINT = "/api/v1/audio/emotion";
 
-// export const EmotionRecorder: React.FC = () => {
-//   // const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-//   // const chunksRef = useRef<Blob[]>([]);
+export default function AudioRecorder() {
+  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorderState = useAudioRecorderState(audioRecorder);
 
-//   const [recording, setRecording] = useState(false);
-//   const [emotion, setEmotion] = useState<string | null>(null);
+  const [emotion, setEmotion] = useState("");
+  const [suggestion, setSuggestion] = useState("");
 
+  useEffect(() => {
+    (async () => {
+      const status = await AudioModule.requestRecordingPermissionsAsync();
+      if (!status.granted) {
+        alert("Permission required!");
+        return;
+      }
 
-//   const recordingRef = useRef<Audio.Recording | null>(null);
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
+      });
+    })();
+  }, []);
 
-//   const startRecording = async () => {
-//     try {
-//       const permission = await Audio.requestPermissionsAsync();
-//       if (!permission.granted) return;
+  // 🎙️ Start Recording
+  const startRecording = async () => {
+    try {
+      await audioRecorder.prepareToRecordAsync();
+      audioRecorder.record();
 
-//       await Audio.setAudioModeAsync({
-//         allowsRecordingIOS: true,
-//         playsInSilentModeIOS: true,
-//       });
+      console.log("Recording started");
+    } catch (err) {
+      console.error("Start error:", err);
+    }
+  };
 
-//       console.log("Starting recording...");
+  // 🛑 Stop Recording + Upload
+  const stopRecording = async () => {
+    try {
+      if (!recorderState.isRecording) return;
 
-//       const { recording } = await Audio.Recording.createAsync(
-//         Audio.RecordingOptionsPresets.HIGH_QUALITY
-//       );
+      await audioRecorder.stop();
 
-//       recordingRef.current = recording;
-//       setRecording(true);
-//     } catch (err) {
-//       console.log("Failed to start recording", err);
-//     }
-//   };
+      const uri = audioRecorder.uri ?? null;
+      console.log("Recorded URI:", uri);
 
-//   const stopRecording = async () => {
-//     if (!recordingRef.current) return;
+      if (!uri) return;
 
-//     await recordingRef.current.stopAndUnloadAsync();
+      await uploadAudio(uri);
+    } catch (err) {
+      console.error("Stop error:", err);
+    }
+  };
 
-//     const uri = recordingRef.current.getURI(); // 🎯 IMPORTANT
-//     setRecording(false);
+  // 🚀 Upload to backend
+  const uploadAudio = async (uri: string) => {
+    try {
+      const normalizedUri =
+        Platform.OS === "android" ? uri : uri.replace("file://", "");
 
-//     if (!uri) return;
+      const formData = new FormData();
 
-//     const normalizedUri =
-//       Platform.OS === "android" ? uri : uri.replace("file://", "");
+      formData.append("file", {
+        uri: normalizedUri,
+        name: "audio.m4a",
+        type: "audio/mp4",
+      } as any);
 
-//     const formData = new FormData();
+      console.log("Uploading:", normalizedUri);
 
-//     formData.append("file", {
-//       uri: normalizedUri,
-//       name: "audio.m4a",
-//       type: "audio/mp4",
-//     } as any);
+      const response = await fetch(SENTIMENT_API_BASE_URL + SPEECH_EMOTION_ENDPOINT, {
+        method: "POST",
+        body: formData,
+      });
 
-//     console.log("Uploading file:", normalizedUri); //debug 
+      const data = await response.json();
 
-//     console.log("URI:", normalizedUri);
-// console.log("Type:", typeof normalizedUri);
-// console.log("File object:", formData.get("file"));
+      console.log("Response:", data);
 
-//     console.log("FormData:", formData);
-//           for (const pair of formData.entries()) {
-//       console.log("Key:", pair[0]);
-//       console.log("Value:", pair[1]);
-//     }
-//     console.log("API URL:", `${SENTIMENT_API_BASE_URL.replace(/\/$/, "")}${SPEECH_EMOTION_ENDPOINT}`);
+      setEmotion(data.label);
+      setSuggestion(data.suggestion);
+    } catch (err) {
+      console.error("Upload error:", err);
+    }
+  };
 
-//     const response = await fetch(
-//       `${SENTIMENT_API_BASE_URL.replace(/\/$/, "")}${SPEECH_EMOTION_ENDPOINT}`,
-//       {
-//         method: "POST",
-//         body: formData
-//       }
-//     );
-
-//     const result = await response.json();
-//     setEmotion(result.emotion);
-//   };
-
-//   return (
-//     <View style={styles.wrapper}>
+  return (
+    <View style={styles.wrapper}>
       
-//       <Text style={styles.title}>
-//         Capture your emotions through voice
-//       </Text>
+      <Text style={styles.title}>
+        Capture your emotions through voice
+      </Text>
 
-//       <View style={styles.circle}>
-//         {!recording ? (
-//           <Pressable style={styles.micButton} onPress={startRecording}>
-//             <Text style={styles.icon}>🎤</Text>
-//             <Text style={styles.buttonLabel}>start</Text>
-//           </Pressable>
-//         ) : (
-//           <Pressable style={styles.micButton} onPress={stopRecording}>
-//             <Text style={styles.icon}>⏹️</Text>
-//             <Text style={styles.buttonLabel}>stop</Text>
-//           </Pressable>
-//         )}
-//       </View>
+      <View style={styles.circle}>
+        {!recorderState.isRecording ? (
+          <Pressable style={styles.micButton} onPress={startRecording}>
+            <Text style={styles.icon}>🎤</Text>
+            <Text style={styles.buttonLabel}>start</Text>
+          </Pressable>
+        ) : (
+          <Pressable style={styles.micButton} onPress={stopRecording}>
+            <Text style={styles.icon}>⏹️</Text>
+            <Text style={styles.buttonLabel}>stop</Text>
+          </Pressable>
+        )}
+      </View>
 
-//       {emotion && (
-//         <View style={styles.emotionContainer}>
-//           <Text style={styles.emotionText}>
-//             <Text style={{ fontWeight: "bold" }}>
-//               Based on the audio recording, you seem:
-//             </Text>{" "}
-//             {emotion}
-//           </Text>
-//         </View>
-//       )}
-//     </View>
-//   );
-// }
+      {emotion?.trim() !== "" && (
+        <View style={styles.emotionContainer}>
+          <Text style={styles.emotionText}>
+            <Text style={{ fontWeight: "bold" }}>
+              Based on the audio recording, you seem{" "}
+            </Text>
+            <Text > {emotion} </Text>
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
 
-// const styles = StyleSheet.create({
-//    wrapper: {
-//     flex: 1,
-//     alignItems: "center",
-//     padding: 20,
-//   },
+const styles = StyleSheet.create({
+   wrapper: {
+    flex: 1,
+    alignItems: "center",
+    padding: 20,
+  },
 
-//   title: {
-//     fontSize: 24,
-//     fontWeight: "bold",
-//     marginBottom: 20,
-//   },
+  title: {
+    fontSize: 24,
+    fontWeight: "bold",
+    marginBottom: 20,
+  },
 
-//   circle: {
-//     width: 280,
-//     height: 280,
-//     borderRadius: 140,
-//     backgroundColor: "#f4f4f5",
-//     alignItems: "center",
-//     justifyContent: "center",
-//     marginBottom: 20,
+  circle: {
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    backgroundColor: "#f4f4f5",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 20,
 
-//     // Shadow (RN way)
-//     elevation: 5, // Android
-//   },
+    // Shadow (RN way)
+    elevation: 5, // Android
+  },
 
-//   micButton: {
-//     width: 160,
-//     height: 160,
-//     borderRadius: 80,
-//     backgroundColor: "#111827",
-//     alignItems: "center",
-//     justifyContent: "center",
-//   },
+  micButton: {
+    width: 160,
+    height: 160,
+    borderRadius: 80,
+    backgroundColor: "#111827",
+    alignItems: "center",
+    justifyContent: "center",
+  },
 
-//   buttonLabel: {
-//     fontSize: 16,
-//     color: "#fff",
-//   },
+  buttonLabel: {
+    fontSize: 16,
+    color: "#fff",
+  },
 
-//   icon: {
-//     fontSize: 32,
-//     color: "#fff",
-//     marginBottom: 8,
-//   },
+  icon: {
+    fontSize: 32,
+    color: "#fff",
+    marginBottom: 8,
+  },
 
-//   emotionContainer: {
-//     marginTop: 10,
-//     paddingHorizontal: 20,
-//   },
+  emotionContainer: {
+    marginTop: 10,
+    paddingHorizontal: 20,
+  },
 
-//   emotionText: {
-//     fontSize: 18,
-//     textAlign: "center",
-//   },
-// });
+  emotionText: {
+    fontSize: 18,
+    textAlign: "center",
+  },
+});

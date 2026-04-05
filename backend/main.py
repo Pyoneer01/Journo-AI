@@ -7,7 +7,7 @@ app = FastAPI()
 origins = [
     "http://localhost:8081",
     "http://127.0.0.1:8081",
-    "*"
+    "*"                              #could be removed later for security hardening, allowing all origins for development purposes
 ]
 
 app.add_middleware(

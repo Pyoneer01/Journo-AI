@@ -15,6 +15,7 @@ import {
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useThemeColor } from "@/hooks/use-theme-color";
+import EmotionRecorder from "@/components/EmotionRecorder";
 
 export default function HomeScreen() {
   const router = useRouter();

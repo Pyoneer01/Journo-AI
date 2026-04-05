@@ -6,7 +6,8 @@ import { EmotionResponse } from "../enums/moodTypes";
 // };
 
 const SENTIMENT_API_BASE_URL =
-  process.env.EXPO_PUBLIC_SENTIMENT_API_URL ?? "http://127.0.0.1:8000"; //localhost if env variable not found
+  process.env.EXPO_PUBLIC_SENTIMENT_API_URL ?? 
+  "http://127.0.0.1:8000"; //localhost if env variable not found
 
 const SENTIMENT_ENDPOINT = "/api/v1/sentiment";
 
