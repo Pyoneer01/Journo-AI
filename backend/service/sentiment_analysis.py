@@ -6,7 +6,7 @@ from backend.models.text_sentiment import EmotionResponse
 POSITIVE_KEYWORDS: Final[set[str]] = {"good", "great", "excellent", "happy", "love"}
 NEGATIVE_KEYWORDS: Final[set[str]] = {"bad", "terrible", "sad", "hate", "awful"}
 
-classifier = pipeline("text-classification", model='bhadresh-savani/distilbert-base-uncased-emotion', return_all_scores=True)
+classifier = pipeline("text-classification", model='monologg/bert-base-cased-goemotions-original', return_all_scores=True)
 
 
 

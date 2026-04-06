@@ -1,18 +1,20 @@
 from transformers import pipeline
 
-from transformers import AutoFeatureExtractor, AutoModelForAudioClassification
+
+from transformers import pipeline
 import torch
-import librosa
 import subprocess
 import tempfile
 import os
 
-model_name = "superb/wav2vec2-base-superb-er"
-
-extractor = AutoFeatureExtractor.from_pretrained(model_name)
-model = AutoModelForAudioClassification.from_pretrained(model_name)
-
-labels = model.config.id2label
+# Load the classifier once at the global level
+# device=0 uses GPU if available
+device = 0 if torch.cuda.is_available() else -1
+emotion_classifier = pipeline(
+    "audio-classification", 
+    model="superb/wav2vec2-base-superb-er",
+    device=device
+)
 
 
 # def convert_webm_to_wav(webm_bytes):
@@ -88,26 +90,28 @@ def convert_audio_to_wav(audio_bytes, extension=".m4a"):
             os.remove(input_path)
 
 
-def predict_emotion(audio_bytes, extension =".m4a"):
+def predict_emotion(audio_bytes, extension=".m4a"):
+    # 1. Convert to a standard wav file (your existing function)
+    wav_file_path = convert_audio_to_wav(audio_bytes, extension)
+    
+    try:
+        # 2. Classifier handles loading, resampling, and inference
+        results = emotion_classifier(wav_file_path)
+        
+        # results looks like: [{'label': 'hap', 'score': 0.98}, ...]
+        top_prediction = results[0]['label']
+        
+        output_map = {
+            "neu": "neutral", 
+            "hap": "happy", 
+            "ang": "angry", 
+            "sad": "sad"
+        } 
+        
+        return output_map.get(top_prediction, "neutral")
 
-    wav_file = convert_audio_to_wav(audio_bytes, extension)
-
-    audio, sr = librosa.load(wav_file, sr=16000)
-
-    inputs = extractor(audio, sampling_rate=sr, return_tensors="pt")
-
-    with torch.no_grad():
-        logits = model(**inputs).logits
-
-    predicted = torch.argmax(logits).item()
-
-    model_output = labels[predicted]
-
-    output_map = {
-        "neu": "neutral", 
-        "hap": "happy", 
-        "ang": "angry", 
-        "sad":"sad"
-    } 
-
-    return output_map.get(model_output, "neutral")  #returning neutral as default if not found
+    finally:
+        # 3. CRITICAL: Cleanup the wav file too! 
+        # Your current code forgets to delete the wav_path
+        if os.path.exists(wav_file_path):
+            os.remove(wav_file_path)
