@@ -1,4 +1,4 @@
-from typing import Final
+﻿from typing import Final
 from transformers import pipeline
 from backend.models.text_sentiment import EmotionResponse
 
@@ -8,20 +8,41 @@ NEGATIVE_KEYWORDS: Final[set[str]] = {"bad", "terrible", "sad", "hate", "awful"}
 
 classifier = pipeline("text-classification", model='monologg/bert-base-cased-goemotions-original', return_all_scores=True)
 
+suggestions = {
+        "admiration": "Name what you admire and consider sharing it with the person or source.",
+        "amusement": "Enjoy the moment and let yourself smile or laugh.",
+        "anger": "Pause, breathe, and release tension before responding.",
+        "annoyance": "Give yourself a short break and return with a calmer mind.",
+        "approval": "Acknowledge the positive and reinforce what worked well.",
+        "caring": "Do one small kind action or send a supportive note.",
+        "confusion": "Slow down and write one clear question to clarify.",
+        "curiosity": "Follow it with a quick search or ask a thoughtful question.",
+        "desire": "Define the next small step toward what you want.",
+        "disappointment": "Be gentle with yourself and reset expectations for now.",
+        "disapproval": "Pause and reflect before expressing concerns constructively.",
+        "disgust": "Create distance from the trigger and refocus on something grounding.",
+        "embarrassment": "Remember mistakes are human; reframe it as a learning moment.",
+        "excitement": "Channel the energy into a concrete plan or next step.",
+        "fear": "Use slow breathing and grounding to steady yourself.",
+        "gratitude": "Write down one thing you are grateful for or say thank you.",
+        "grief": "Allow the feeling and reach out to someone you trust if needed.",
+        "joy": "Savor it and capture the moment in words or photos.",
+        "love": "Express it with a message or small caring gesture.",
+        "nervousness": "Focus on your breath and prepare one simple action.",
+        "optimism": "Turn the hope into a realistic plan with small milestones.",
+        "pride": "Acknowledge your effort and share the win if you want.",
+        "realization": "Note the insight and consider how it changes your next step.",
+        "relief": "Let the tension go and give yourself a quiet moment.",
+        "remorse": "Consider a sincere apology or a way to make amends.",
+        "sadness": "Take a short walk or slow moment of care for yourself.",
+        "surprise": "Pause to process what happened before reacting.",
+        "neutral": "Take a brief check-in and notice how you feel."
+    }
 
 
 def get_suggestion(emotion: str) -> str:
-    suggestions = {
-        "sadness": "Take a short walk or step outside for fresh air 🌿",
-        "joy": "Capture this moment, write it down or share it with someone 😊",
-        "fear": "Pause and take slow, deep breaths to ground yourself 🧘",
-        "anger": "Step away for a moment and release tension through movement or exercise 💪",
-        "love": "Express it,reach out or do something kind for someone ❤️",
-        "surprise": "Take a moment to process and reflect on what just happened 🤔",
-        "neutral" : "Take a moment to check in with yourself 💙"
-    }
-
-    return suggestions.get(emotion.lower(), "Take a moment to check in with yourself 💙")
+    
+    return suggestions.get(emotion.lower(), "Take a brief check-in and notice how you feel.")
 
 def analyze_text_sentiment(text: str) -> dict[str, str | float]:
     score = 0
@@ -56,4 +77,5 @@ def analyze_text_sentiment_complex(text: str) -> EmotionResponse:
         score=round(float(res['score']), 2),
         suggestion=get_suggestion(res['label'])
     )
+
 
