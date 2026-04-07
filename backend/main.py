@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from backend.controller.sentiment_controller import router as sentiment_router
+from controller.sentiment_controller import router as sentiment_router
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()

@@ -1,7 +1,7 @@
 from pydantic import BaseModel
-from backend.service.sentiment_analysis import analyze_text_sentiment, analyze_text_sentiment_complex, get_suggestion
-from backend.service.speech_emotion_recognition import predict_emotion
-from backend.models.text_sentiment import EmotionResponse
+from service.sentiment_analysis import analyze_text_sentiment, analyze_text_sentiment_complex, get_suggestion
+from service.speech_emotion_recognition import predict_emotion
+from models.text_sentiment import EmotionResponse
 from fastapi import APIRouter, File, UploadFile
 from fastapi.concurrency import run_in_threadpool
 

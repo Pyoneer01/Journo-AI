@@ -1,6 +1,6 @@
 ﻿from typing import Final
 from transformers import pipeline
-from backend.models.text_sentiment import EmotionResponse
+from models.text_sentiment import EmotionResponse
 
 
 POSITIVE_KEYWORDS: Final[set[str]] = {"good", "great", "excellent", "happy", "love"}
