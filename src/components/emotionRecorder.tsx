@@ -92,7 +92,7 @@ export default function AudioRecorder() {
 
       console.log("Response:", data);
 
-      setEmotion(data.label);
+      setEmotion(data.emotion);
       setSuggestion(data.suggestion);
     } catch (err) {
       console.error("Upload error:", err);
