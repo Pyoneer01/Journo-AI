@@ -209,8 +209,6 @@ onnxruntime==1.20.1
 openai==2.30.0
 openapi-pydantic==0.5.1
 opencv-python==4.11.0.86
-openenv-core==0.2.3
--e git+https://github.com/Pyoneer01/HyperFocus.git@64affb46f67509b52a7a01e8193345d9598f9ab0#egg=openenv_my_env
 opentelemetry-api==1.29.0
 opentelemetry-exporter-otlp-proto-common==1.29.0
 opentelemetry-exporter-otlp-proto-grpc==1.29.0
