@@ -18,7 +18,6 @@ import { analyzeSentiment } from "../../services/sentimentService";
 import EmotionRecorder from "@/components/EmotionRecorder";
 
 export default function JournalScreen() {
-  const [pulseCount, setPulseCount] = useState<number | null>(null);
   const [uniqueUsers, setUniqueUsers] = useState<number | null>(null);
   const [sentimentLabel, setSentimentLabel] = useState<string | null>(null);
   const [sentimentScore, setSentimentScore] = useState<number | null>(null);
@@ -26,7 +25,6 @@ export default function JournalScreen() {
     null,
   );
   const [loading, setLoading] = useState(false);
-  const [moods, setMoods] = useState<EmotionHistory[]>([]);
 
   const router = useRouter();
   const handledEntryRef = useRef<string | null>(null);
@@ -85,7 +83,6 @@ export default function JournalScreen() {
     setLoading(true);
     const data = await fetchCommunityPulseCount(label);
     if (data !== null) {
-      setPulseCount(data.totalMoodEntries);
       setUniqueUsers(data.totalUniqueUsers);
     }
 
@@ -104,17 +101,6 @@ export default function JournalScreen() {
   //   }
   // }, [pulseCount, sentimentLabel]);
 
-  useEffect(() => {
-    const loadMoods = async () => {
-      setLoading(true);
-      const result = await fetchRecentMoods();
-      if (result) {
-        setMoods(result);
-      }
-      setLoading(false);
-    };
-    loadMoods();
-  }, []);
 
   return (
     <ScrollView
@@ -155,16 +141,6 @@ export default function JournalScreen() {
           </>
         )}
 
-        {!loading && pulseCount !== null && (
-          <>
-            <Text style={styles.pulseCount}>{pulseCount}</Text>
-            <Text style={styles.pulseSub}>
-              instances of {sentimentLabel} were reported by other users this
-              month.
-            </Text>
-          </>
-        )}
-
         {!loading && sentimentSuggestion !== null && (
           <View style={styles.heroCard}>
             <Text style={styles.kicker}>Suggestion</Text>
@@ -174,33 +150,13 @@ export default function JournalScreen() {
           </View>
         )}  
 
-        {!loading && pulseCount === null && (
+        {!loading && uniqueUsers === null && (
           <Text style={styles.emptyState}>
             No community data yet for this mood. You might be the first this
             month.
           </Text>
         )}
 
-        {!loading && (
-          <View style={styles.moodsList}>
-            <Text style={styles.pulseTitle}>
-              Your emotions from the past 1 week
-            </Text>
-            {moods.map((mood, index) => (
-              <View key={index} style={styles.moodEntry}>
-                <Text style={styles.kicker}>
-                  {new Date(mood.created_at).toLocaleDateString()}
-                </Text>
-                <Text style={styles.moodLog}>
-                  You logged: {mood.journal_log}
-                </Text>
-                <Text style={styles.moodLog}>
-                  Emotion detected: {mood.sentiment}
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
       </View>
       <EmotionRecorder />
     </ScrollView>
@@ -300,26 +256,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: "#64748b",
-  },
-  moodsList: {
-    marginTop: 16,
-    gap: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: "#e2e8f0",
-  },
-  moodDate: {
-    fontSize: 16,
-    marginBottom: 4,
-    fontWeight: "600",
-  },
-  moodEntry: {
-    backgroundColor: "#0f172a",
-    padding: 12,
-    borderRadius: 12,
-  },
-  moodLog: {
-    color: "#ffffff",
-    fontSize: 12,
   },
 });

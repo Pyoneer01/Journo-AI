@@ -7,7 +7,6 @@ export interface EmotionHistory {
 
 export type MoodStats = {
   totalUniqueUsers: number;
-  totalMoodEntries: number;
 };
 
 export type EmotionResponse = {

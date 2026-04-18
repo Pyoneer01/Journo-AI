@@ -55,8 +55,7 @@ export const fetchCommunityPulseCount = async (
   const result = data?.[0];
 
     return {
-    totalUniqueUsers: result?.total_unique_users ?? 0,
-    totalMoodEntries: result?.total_mood_entries ?? 0,
+      totalUniqueUsers: result?.total_unique_users ?? 0
   };
 };
 
