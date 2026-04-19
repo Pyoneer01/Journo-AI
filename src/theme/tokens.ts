@@ -186,8 +186,11 @@ export const emotionBuckets = {
 
 export type EmotionBucketKey = keyof typeof emotionBuckets;
 
-export const getEmotionBucket = (emotion: string): EmotionBucketKey => {
-  const normalized = emotion.toLowerCase();
+export const getEmotionBucket = (emotion?: string | null): EmotionBucketKey => {
+  const normalized = (emotion ?? '').toLowerCase().trim();
+  if (!normalized) {
+    return 'neutral';
+  }
 
   const found = (Object.keys(emotionBuckets) as EmotionBucketKey[]).find((bucket) => {
     const bucketEmotions = emotionBuckets[bucket].emotions as readonly string[];

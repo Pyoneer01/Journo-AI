@@ -136,8 +136,8 @@ export default function MoodGraphScreen() {
           !loading && !error && moods.length > 0 ? (
             <Animated.View entering={FadeInDown.delay(index * 25).duration(260)} style={styles.historyItem}>
               <Text style={styles.historyText}>"{item.journal_log}"</Text>
-              <Text style={styles.historyMeta}>Emotion: {item.sentiment}</Text>
-              <Text style={styles.historyMeta}>Score: {item.sentiment_score}</Text>
+              <Text style={styles.historyMeta}>Emotion: {item.sentiment ?? 'neutral'}</Text>
+              <Text style={styles.historyMeta}>Score: {item.sentiment_score ?? 'N/A'}</Text>
             </Animated.View>
           ) : null
         }

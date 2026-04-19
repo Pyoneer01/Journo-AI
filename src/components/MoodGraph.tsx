@@ -20,7 +20,7 @@ interface MoodGraphProps {
 interface Point {
   x: number;
   y: number;
-  sentiment: string;
+  sentiment: string | null;
   day: number;
   bucket: keyof typeof emotionBuckets;
 }

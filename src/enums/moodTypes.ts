@@ -1,7 +1,7 @@
 export interface EmotionHistory {
   journal_log: string;
-  sentiment: string;
-  sentiment_score: number;
+  sentiment: string | null;
+  sentiment_score: number | null;
   created_at: string;
 }
 
