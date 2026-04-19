@@ -1,10 +1,13 @@
 import { EmotionHistoryGroup } from "@/enums/moodTypes";
+import { MoodGraph } from "@/components/MoodGraph";
 import { fetchRecentMoods } from "@/services/moodService";
 import React, { useEffect, useMemo, useState } from "react";
 import { SectionList, StyleSheet, Text, View } from "react-native";
 
 function Summary({ moods }: { moods: EmotionHistoryGroup[] }) {
-  const emotionColors: Record<string, string> = {
+  const emotionColors = {
+    annoyance: "#FCA5A5",
+    approval: "#86EFAC",
     joy: "#FCD34D",
     sadness: "#60A5FA",
     anger: "#F87171",
@@ -120,7 +123,12 @@ export default function MoodGraphScreen() {
       renderSectionHeader={({ section }) => (
         <Text style={styles.kicker}>{section.title}</Text>
       )}
-      ListHeaderComponent={<Summary moods={moods} />}
+      ListHeaderComponent={
+        <>
+          <MoodGraph moods={moods} />
+          <Summary moods={moods} />
+        </>
+      }
       renderItem={({ item }) => (
         <View style={styles.moodEntry}>
           <Text style={styles.moodLog}>You logged: "{item.journal_log}"</Text>
