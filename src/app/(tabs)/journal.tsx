@@ -1,38 +1,27 @@
-// import { EmotionRecorder } from "@/components/EmotionRecorder";
-import EmotionRecorder from "@/components/EmotionRecorder";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import {
-  fetchCommunityPulseCount,
-  recordMood
-} from "../../services/moodService";
-import { analyzeSentiment } from "../../services/sentimentService";
+import EmotionRecorder from '@/components/EmotionRecorder';
+import { Card, EmptyState, ErrorState, Screen, SectionHeader } from '@/components/ui/primitives';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { fetchCommunityPulseCount, recordMood } from '@/services/moodService';
+import { analyzeSentiment } from '@/services/sentimentService';
+import { palette, radius, spacing, typography } from '@/theme/tokens';
 
 export default function JournalScreen() {
   const [uniqueUsers, setUniqueUsers] = useState<number | null>(null);
   const [sentimentLabel, setSentimentLabel] = useState<string | null>(null);
   const [sentimentScore, setSentimentScore] = useState<number | null>(null);
-  const [sentimentSuggestion, setSentimentSuggestion] = useState<string | null>(
-    null,
-  );
+  const [sentimentSuggestion, setSentimentSuggestion] = useState<string | null>(null);
   const [moodType, setMoodType] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const router = useRouter();
   const handledEntryRef = useRef<string | null>(null);
-
   const { initialText } = useLocalSearchParams<{ initialText?: string }>();
 
-  const entryText = Array.isArray(initialText)
-    ? (initialText[0] ?? "")
-    : (initialText ?? "");
+  const entryText = Array.isArray(initialText) ? (initialText[0] ?? '') : (initialText ?? '');
 
   useEffect(() => {
     const userEntry = entryText.trim();
@@ -41,48 +30,46 @@ export default function JournalScreen() {
     }
 
     if (handledEntryRef.current === userEntry) {
-      //bypass if the same entry is already handled to avoid duplicate processing on re-renders
       return;
     }
 
     handledEntryRef.current = userEntry;
 
     const run = async () => {
-      const label = await updateSentimentCommunityCount(userEntry);
+      const label = await processEntry(userEntry);
       if (label) {
         await fetchSentimentAndCommunityCount(label);
       }
     };
 
     run();
-    router.replace({ pathname: "/journal" });
+    router.replace({ pathname: '/journal' });
   }, [entryText, router]);
 
-  const updateSentimentCommunityCount = async (text: string) => {
+  const processEntry = async (text: string) => {
     setLoading(true);
+    setError(null);
 
     const sentiment = await analyzeSentiment(text);
 
-    console.log("Sentiment analysis result:", sentiment);
-
     if (!sentiment) {
-      console.error("Sentiment analysis failed, cannot update community count");
+      setError('We could not process this entry right now. Please try again in a moment.');
+      setLoading(false);
+      return null;
     }
-    setSentimentLabel(sentiment?.label ?? null);
-    setMoodType(sentiment?.label_type ?? null);
-    setSentimentScore(sentiment?.score ?? null);
-    setSentimentSuggestion(sentiment?.suggestion ?? null);
 
-    const recorded = await recordMood(
-      text,
-      sentiment?.label ?? null,
-      sentiment?.score ?? null,
-    ); //just updates database
+    setSentimentLabel(sentiment.label ?? null);
+    setMoodType(sentiment.label_type ?? null);
+    setSentimentScore(sentiment.score ?? null);
+    setSentimentSuggestion(sentiment.suggestion ?? null);
+
+    const recorded = await recordMood(text, sentiment.label ?? null, sentiment.score ?? null);
     if (!recorded) {
-      console.error("Error recording mood");
+      setError('Your insight loaded, but saving to history failed. Please retry.');
     }
+
     setLoading(false);
-    return sentiment?.label ?? null;
+    return sentiment.label ?? null;
   };
 
   const fetchSentimentAndCommunityCount = async (label: string) => {
@@ -91,184 +78,177 @@ export default function JournalScreen() {
     if (data !== null) {
       setUniqueUsers(data.totalUniqueUsers);
     }
-
     setLoading(false);
   };
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.heroCard}>
-        <Text style={styles.kicker}>Journal Saved</Text>
-        <Text style={styles.title}>Your reflection is in.</Text>
-        {!loading && !!sentimentLabel && (
-          <Text style={styles.moodChip}>
-            Mood detected: {sentimentLabel}
-            {sentimentScore !== null ? ` ( score: ${sentimentScore})` : ""}
-          </Text>
-        )}
-      </View>
-
-      <View style={styles.pulseCard}>
-        <Text style={styles.pulseTitle}>Community Pulse</Text>
-
-        {loading && (
-          <View style={styles.loadingRow}>
-            <ActivityIndicator size="small" color="#2563eb" />
-            <Text style={styles.loadingText}>
-              Analyzing sentiment and checking similar entries...
-            </Text>
-          </View>
-        )}
-
-        {!loading && uniqueUsers !== null && (
-          <>
-            {moodType &&
-              moodType !== "neutral" &&
-              ((moodType === "positive" ? (
-                <Text style={styles.userMessage}>
-                  Keep up the positive energy!
+    <Screen>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Animated.View entering={FadeInDown.duration(460)}>
+          <Card style={styles.heroCard}>
+            <SectionHeader
+              label="Insight Ready"
+              title="Your reflection has been analyzed"
+              subtitle="Here is your emotional snapshot and what the community trend looks like."
+            />
+            {!loading && sentimentLabel ? (
+              <View style={styles.moodChip}>
+                <Text style={styles.moodChipText}>
+                  Mood: {sentimentLabel}
+                  {sentimentScore !== null ? ` (${sentimentScore.toFixed(2)})` : ''}
                 </Text>
+              </View>
+            ) : null}
+          </Card>
+        </Animated.View>
+
+        <Card delay={80}>
+          <Text style={styles.cardTitle}>Community Pulse</Text>
+          {loading ? (
+            <View style={styles.loadingRow}>
+              <ActivityIndicator size="small" color={palette.primary} />
+              <Text style={styles.loadingText}>Analyzing and matching similar emotional entries...</Text>
+            </View>
+          ) : null}
+
+          {!loading && error ? <ErrorState title="Analysis Error" description={error} /> : null}
+
+          {!loading && !error && sentimentLabel === null ? (
+            <EmptyState
+              title="No entry analyzed yet"
+              description="Write from Home and save your note to unlock community and emotion insights."
+            />
+          ) : null}
+
+          {!loading && !error && sentimentLabel !== null ? (
+            <View style={styles.stack}>
+              {moodType && moodType !== 'neutral' ? (
+                <Text style={styles.userMessage}>
+                  {moodType === 'positive'
+                    ? 'You are carrying positive momentum today. Keep nurturing it.'
+                    : uniqueUsers && uniqueUsers > 0
+                    ? 'You are not alone in this feeling. Others reported similar emotions this month.'
+                    : 'You are seen. Start with one small grounding action today.'}
+                </Text>
+              ) : null}
+
+              {uniqueUsers !== null && uniqueUsers > 0 ? (
+                <View style={styles.metricPanel}>
+                  <Text style={styles.metricValue}>{uniqueUsers}</Text>
+                  <Text style={styles.metricMeta}>
+                    {uniqueUsers === 1
+                      ? `other anonymous user reported ${sentimentLabel} this month.`
+                      : `other anonymous users reported ${sentimentLabel} this month.`}
+                  </Text>
+                </View>
               ) : (
-                <Text style={styles.userMessage}>
-                  {uniqueUsers > 0 ? "Don't worry, you're not alone!" : "Don't worry, have a look at our suggestion below to help lift your mood!"}
-                </Text>
-              )))}
+                <Text style={styles.emptyText}>No community data yet for this mood this month.</Text>
+              )}
 
-            {uniqueUsers > 0 && (
-              <>
-                <Text style={styles.pulseCount}>{uniqueUsers}</Text>
-                <Text style={styles.pulseSub}>
-                  {uniqueUsers === 1
-                    ? `other anonymous user reported ${sentimentLabel} this month.`
-                    : `other anonymous users reported ${sentimentLabel} this month.`}
-                </Text>
-              </>
-            )}
-          </>
-        )}
+              {sentimentSuggestion ? (
+                <View style={styles.suggestionCard}>
+                  <Text style={styles.suggestionLabel}>Suggested Next Step</Text>
+                  <Text style={styles.suggestionText}>{sentimentSuggestion}</Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+        </Card>
 
-        {!loading && sentimentSuggestion !== null && (
-          <View style={styles.heroCard}>
-            <Text style={styles.kicker}>Suggestion</Text>
-            <Text style={styles.suggestionCard}>{sentimentSuggestion}</Text>
-          </View>
-        )}
-
-        {!loading && (uniqueUsers === null || uniqueUsers === 0) && (
-          <Text style={styles.emptyState}>
-            No community data yet for this mood. You are the first this
-            month.
-          </Text>
-        )}
-      </View>
-      <EmotionRecorder />
-    </ScrollView>
+        <Card delay={160}>
+          <Text style={styles.cardTitle}>Voice Emotion Check</Text>
+          <Text style={styles.cardSubtitle}>Add a short voice note for an extra emotional signal.</Text>
+          <EmotionRecorder />
+        </Card>
+      </ScrollView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#f3f6fb",
-    padding: 20,
-  },
   content: {
-    paddingBottom: 24,
-    gap: 16,
+    padding: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.md,
   },
   heroCard: {
-    backgroundColor: "#0f172a",
-    borderRadius: 18,
-    padding: 18,
-    shadowColor: "#0f172a",
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 4,
-  },
-  kicker: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#93c5fd",
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    marginBottom: 6,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: "#ffffff",
-    lineHeight: 30,
+    backgroundColor: '#f0f5f4',
   },
   moodChip: {
-    alignSelf: "flex-start",
-    marginTop: 14,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(147, 197, 253, 0.18)",
+    alignSelf: 'flex-start',
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: "rgba(147, 197, 253, 0.4)",
-    color: "#dbeafe",
-    fontWeight: "700",
-    fontSize: 18,
+    borderColor: '#cfe3de',
+    backgroundColor: '#e5f2ef',
   },
-  suggestionCard: {
-    color: "#dbeafe",
-    fontSize: 20,
-    borderRadius: 18,
+  moodChipText: {
+    ...typography.bodySmall,
+    color: '#2a5f58',
+    fontWeight: '700',
   },
-  pulseCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 18,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    minHeight: 180,
-    justifyContent: "center",
+  cardTitle: {
+    ...typography.h2,
+    marginBottom: spacing.xs,
   },
-  pulseTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#334155",
-    marginBottom: 12,
+  cardSubtitle: {
+    ...typography.bodySmall,
+    marginBottom: spacing.sm,
   },
   loadingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
   },
   loadingText: {
-    fontSize: 14,
-    color: "#475569",
+    ...typography.bodySmall,
   },
-  pulseCount: {
-    fontSize: 44,
-    fontWeight: "800",
-    color: "#2563eb",
-    lineHeight: 48,
-  },
-  pulseSub: {
-    marginBottom: 16,
-    fontSize: 15,
-    lineHeight: 22,
-    color: "#475569",
+  stack: {
+    gap: spacing.sm,
   },
   userMessage: {
-    marginBottom: 16,
-    fontSize: 18,
-    lineHeight: 24,
-    color: "#1f2937",
-    fontWeight: "600",
+    ...typography.body,
+    color: palette.text,
+    fontWeight: '600',
   },
-  emptyState: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: "#64748b",
-    marginTop: 12,
+  metricPanel: {
+    borderRadius: radius.lg,
+    backgroundColor: '#f2f7ff',
+    borderWidth: 1,
+    borderColor: '#d8e3f2',
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  metricValue: {
+    ...typography.hero,
+    color: palette.info,
+    fontSize: 38,
+    lineHeight: 42,
+  },
+  metricMeta: {
+    ...typography.bodySmall,
+  },
+  emptyText: {
+    ...typography.bodySmall,
+    color: palette.textSoft,
+  },
+  suggestionCard: {
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: '#e6dfd1',
+    backgroundColor: '#fcf8f1',
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  suggestionLabel: {
+    ...typography.sectionLabel,
+    color: '#b48a50',
+  },
+  suggestionText: {
+    ...typography.body,
+    color: '#5b4b30',
   },
 });

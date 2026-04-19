@@ -1,48 +1,20 @@
-import { EmotionHistoryGroup } from "@/enums/moodTypes";
-import { MoodGraph } from "@/components/MoodGraph";
-import { fetchRecentMoods } from "@/services/moodService";
-import React, { useEffect, useMemo, useState } from "react";
-import { SectionList, StyleSheet, Text, View } from "react-native";
+import { MoodGraph } from '@/components/MoodGraph';
+import { Card, EmptyState, ErrorState, Screen, SectionHeader } from '@/components/ui/primitives';
+import { EmotionHistoryGroup } from '@/enums/moodTypes';
+import { fetchRecentMoods } from '@/services/moodService';
+import { emotionAccent, spacing, typography } from '@/theme/tokens';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
-function Summary({ moods }: { moods: EmotionHistoryGroup[] }) {
-  const emotionColors = {
-    annoyance: "#FCA5A5",
-    approval: "#86EFAC",
-    joy: "#FCD34D",
-    sadness: "#60A5FA",
-    anger: "#F87171",
-    fear: "#A78BFA",
-    surprise: "#34D399",
-    disgust: "#10B981",
-    neutral: "#D1D5DB",
-    admiration: "#F472B6",
-    amusement: "#FBBF24",
-    caring: "#EC4899",
-    confusion: "#94A3B8",
-    curiosity: "#06B6D4",
-    desire: "#F97316",
-    disappointment: "#7C3AED",
-    disapproval: "#EF4444",
-    embarrassment: "#F4A460",
-    excitement: "#FFD700",
-    gratitude: "#10B981",
-    grief: "#6366F1",
-    love: "#EC4899",
-    nervousness: "#8B7355",
-    optimism: "#84CC16",
-    pride: "#8B5A8F",
-    realization: "#06B6D4",
-    relief: "#6EE7B7",
-    remorse: "#A855F7",
-  };
-
+function EmotionSummary({ moods }: { moods: EmotionHistoryGroup[] }) {
   const topEmotions = useMemo(() => {
     const emotionCounts: Record<string, number> = {};
 
     moods.forEach((group) => {
       group.entries.forEach((entry) => {
-        const emotion = entry.sentiment;
-        emotionCounts[emotion] = (emotionCounts[emotion] || 0) + 1;
+        const key = entry.sentiment?.toLowerCase() ?? 'neutral';
+        emotionCounts[key] = (emotionCounts[key] ?? 0) + 1;
       });
     });
 
@@ -51,192 +23,198 @@ function Summary({ moods }: { moods: EmotionHistoryGroup[] }) {
       .slice(0, 5);
   }, [moods]);
 
+  if (!topEmotions.length) {
+    return null;
+  }
+
+  const max = topEmotions[0][1];
+
   return (
-    <View style={styles.summaryContainer}>
-      <Text style={styles.summaryTitle}>
-        Top 5 Emotions you've recorder last month
-      </Text>
+    <Card delay={100}>
+      <Text style={styles.sectionTitle}>Top Emotions This Month</Text>
+      <Text style={styles.sectionSubtitle}>A quick overview of your most frequent emotional tones.</Text>
 
-      <View style={styles.emotionGrid}>
+      <View style={styles.bubbleWrap}>
         {topEmotions.map(([emotion, count], index) => {
-          const maxCount = topEmotions[0]?.[1] || 1;
-          const minSize = 60;
-          const maxSize = 110;
-          const size = minSize + (count / maxCount) * (maxSize - minSize);
-
+          const size = 68 + Math.round((count / max) * 42);
           return (
-            <View
-              key={index}
+            <Animated.View
+              key={emotion}
+              entering={ZoomIn.delay(index * 70).duration(300)}
               style={[
-                styles.emotionCard,
+                styles.emotionBubble,
                 {
                   width: size,
                   height: size,
                   borderRadius: size / 2,
-                  backgroundColor: emotionColors[emotion] || "#D1D5DB",
+                  backgroundColor: emotionAccent[emotion] ?? '#d7dcdc',
                 },
               ]}
             >
               <Text style={styles.emotionName}>{emotion}</Text>
               <Text style={styles.emotionCount}>{count}</Text>
-            </View>
+            </Animated.View>
           );
         })}
       </View>
-    </View>
+    </Card>
   );
 }
 
 export default function MoodGraphScreen() {
   const [moods, setMoods] = useState<EmotionHistoryGroup[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const loadMoods = async () => {
       setLoading(true);
+      setError(null);
       const result = await fetchRecentMoods();
       if (result) {
-        console.log("Fetched moods:", result);
         setMoods(result);
+      } else {
+        setError('Unable to load your mood timeline right now.');
       }
       setLoading(false);
     };
+
     loadMoods();
   }, []);
 
-  if (loading) {
-    return (
-      <View className="flex-1 justify-center items-center">
-        <Text>Loading moods...</Text>
-      </View>
-    );
-  }
-
   return (
-    <SectionList
-      sections={moods.map((group) => ({
-        title: group.day,
-        data: group.entries,
-      }))}
-      keyExtractor={(_, index) => index.toString()}
-      contentContainerStyle={[styles.screen, styles.moodsList]}
-      renderSectionHeader={({ section }) => (
-        <Text style={styles.kicker}>{section.title}</Text>
-      )}
-      ListHeaderComponent={
-        <>
-          <MoodGraph moods={moods} />
-          <Summary moods={moods} />
-        </>
-      }
-      renderItem={({ item }) => (
-        <View style={styles.moodEntry}>
-          <Text style={styles.moodLog}>You logged: "{item.journal_log}"</Text>
-          <Text style={styles.moodLog}>
-            {item.sentiment ? `Emotion: ${item.sentiment}` : ""}
-          </Text>
-          <Text style={styles.moodLog}>
-            {item.sentiment_score
-              ? `Sentiment score: ${item.sentiment_score}`
-              : ""}
-          </Text>
-        </View>
-      )}
-    />
+    <Screen>
+      <SectionList
+        sections={moods.map((group) => ({ title: group.day, data: group.entries }))}
+        keyExtractor={(item, index) => `${item.created_at}-${index}`}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View style={styles.stack}>
+            <SectionHeader
+              label="Insights"
+              title="Your emotional analytics"
+              subtitle="See trends first, then dive into your individual journal history."
+            />
+
+            {loading ? (
+              <Card>
+                <View style={styles.loadingRow}>
+                  <ActivityIndicator size="small" color="#1f7a70" />
+                  <Text style={styles.loadingText}>Loading your monthly emotion trend...</Text>
+                </View>
+              </Card>
+            ) : null}
+
+            {!loading && error ? <ErrorState title="Timeline Unavailable" description={error} /> : null}
+
+            {!loading && !error && moods.length === 0 ? (
+              <EmptyState
+                title="No history yet"
+                description="Save a few journal entries and this dashboard will start showing emotional trends."
+              />
+            ) : null}
+
+            {!loading && !error && moods.length > 0 ? (
+              <>
+                <Card>
+                  <MoodGraph moods={moods} />
+                </Card>
+                <EmotionSummary moods={moods} />
+                <Card delay={180}>
+                  <Text style={styles.sectionTitle}>Detailed Journal History</Text>
+                  <Text style={styles.sectionSubtitle}>Sorted by day so you can revisit entries with context.</Text>
+                </Card>
+              </>
+            ) : null}
+          </View>
+        }
+        renderSectionHeader={({ section }) =>
+          !loading && !error && moods.length > 0 ? <Text style={styles.dateHeader}>{section.title}</Text> : null
+        }
+        renderItem={({ item, index }) =>
+          !loading && !error && moods.length > 0 ? (
+            <Animated.View entering={FadeInDown.delay(index * 25).duration(260)} style={styles.historyItem}>
+              <Text style={styles.historyText}>"{item.journal_log}"</Text>
+              <Text style={styles.historyMeta}>Emotion: {item.sentiment}</Text>
+              <Text style={styles.historyMeta}>Score: {item.sentiment_score}</Text>
+            </Animated.View>
+          ) : null
+        }
+      />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#f3f6fb",
-    padding: 20,
-  },
   content: {
-    paddingBottom: 24,
-    gap: 16,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
   },
-  kicker: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#93c5fd",
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    marginBottom: 6,
+  stack: {
+    gap: spacing.md,
   },
-
-  pulseTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#334155",
-    marginBottom: 12,
+  loadingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
   },
-  moodsList: {
-    marginTop: 16,
-    gap: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: "#e2e8f0",
+  loadingText: {
+    ...typography.bodySmall,
   },
-  moodDate: {
-    fontSize: 16,
-    marginBottom: 4,
-    fontWeight: "600",
+  sectionTitle: {
+    ...typography.h2,
+    marginBottom: spacing.xxs,
   },
-  moodEntry: {
-    backgroundColor: "#0f172a",
-    padding: 12,
-    borderRadius: 12,
+  sectionSubtitle: {
+    ...typography.bodySmall,
   },
-  moodLog: {
-    color: "#ffffff",
-    fontSize: 12,
+  bubbleWrap: {
+    marginTop: spacing.sm,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    justifyContent: 'center',
   },
-  summaryContainer: {
-    marginBottom: 24,
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-    shadowColor: "#0f172a",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
-  summaryTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#0f172a",
-    marginBottom: 12,
-  },
-  emotionGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  emotionCard: {
-    justifyContent: "center",
-    alignItems: "center",
-    shadowColor: "#0f172a",
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
+  emotionBubble: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xs,
   },
   emotionName: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#0f172a",
-    marginBottom: 4,
-    textTransform: "capitalize",
+    fontSize: 12,
+    color: '#233035',
+    fontWeight: '700',
+    textTransform: 'capitalize',
+    textAlign: 'center',
   },
   emotionCount: {
     fontSize: 20,
-    fontWeight: "800",
-    color: "#0f172a",
+    color: '#182224',
+    fontWeight: '800',
+  },
+  dateHeader: {
+    ...typography.sectionLabel,
+    marginTop: spacing.lg,
+    marginBottom: spacing.xs,
+  },
+  historyItem: {
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#e0e7e6',
+    backgroundColor: '#ffffff',
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    gap: spacing.xs,
+  },
+  historyText: {
+    ...typography.body,
+    color: '#1a2528',
+  },
+  historyMeta: {
+    ...typography.meta,
+    fontSize: 13,
   },
 });

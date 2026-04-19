@@ -1,79 +1,74 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   SafeAreaView,
   StyleSheet,
   Text,
-  TextInput,
   View,
-} from "react-native";
-import { router } from "expo-router";
-import { signUpUser } from "../services/authService";
+} from 'react-native';
+import { router } from 'expo-router';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { signUpUser } from '@/services/authService';
+import { Card, InputField, PrimaryButton, SecondaryButton } from '@/components/ui/primitives';
+import { palette, spacing, typography } from '@/theme/tokens';
 
 export default function SignupScreen() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleSignup = async () => {
-    const { error } = await signUpUser(name, email, password);
-
-    if (error) {
-      Alert.alert("Error", error.message);
+    if (!name || !email || !password) {
+      Alert.alert('Missing Info', 'Please complete all fields.');
       return;
     }
 
-    Alert.alert("Success", "Account created!");
-    router.replace("/"); // Go back to home 
+    setLoading(true);
+    const { error } = await signUpUser(name, email, password);
+    setLoading(false);
+
+    if (error) {
+      Alert.alert('Sign Up Failed', error.message);
+      return;
+    }
+
+    Alert.alert('Account Created', 'Welcome to Journo AI.');
+    router.replace('/');
   };
 
   return (
     <SafeAreaView style={styles.screen}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <View style={styles.card}>
-          <Text style={styles.title}>Create Account</Text>
-          <Text style={styles.subtitle}>Start capturing your thoughts in minutes.</Text>
+      <View style={styles.topBlob} />
+      <View style={styles.bottomBlob} />
+      <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <Animated.View entering={FadeInDown.duration(450)} style={styles.cardWrap}>
+          <Card>
+            <Text style={styles.heading}>Create your account</Text>
+            <Text style={styles.subheading}>Build a mindful journaling habit with elegant emotional analytics.</Text>
 
-          <TextInput
-            placeholder="Name"
-            placeholderTextColor="#7a869a"
-            value={name}
-            onChangeText={setName}
-            style={styles.input}
-          />
-          <TextInput
-            placeholder="Email"
-            placeholderTextColor="#7a869a"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            style={styles.input}
-          />
-
-          <TextInput
-            placeholder="Password"
-            placeholderTextColor="#7a869a"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            style={styles.input}
-          />
-
-          <Pressable style={styles.primaryButton} onPress={handleSignup}>
-            <Text style={styles.primaryButtonText}>Sign Up</Text>
-          </Pressable>
-
-          <Pressable onPress={() => router.push("/login")}>
-            <Text style={styles.link}>Already have an account? Login</Text>
-          </Pressable>
-        </View>
+            <View style={styles.form}>
+              <InputField placeholder="Name" value={name} onChangeText={setName} />
+              <InputField
+                placeholder="Email"
+                autoCapitalize="none"
+                keyboardType="email-address"
+                value={email}
+                onChangeText={setEmail}
+              />
+              <InputField
+                placeholder="Password"
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+              />
+              <PrimaryButton label="Create Account" onPress={handleSignup} loading={loading} />
+              <SecondaryButton label="Back to login" onPress={() => router.push('/login')} />
+            </View>
+          </Card>
+        </Animated.View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -82,63 +77,45 @@ export default function SignupScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#edf3ff",
+    backgroundColor: palette.background,
   },
   container: {
     flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: 24,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
   },
-  card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 20,
-    padding: 24,
-    shadowColor: "#1b2a5c",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    elevation: 4,
+  topBlob: {
+    position: 'absolute',
+    top: -80,
+    right: -40,
+    width: 220,
+    height: 220,
+    borderRadius: 120,
+    backgroundColor: '#e4f0ee',
   },
-  title: {
-    fontSize: 30,
-    fontWeight: "700",
-    color: "#0d1b4c",
-    textAlign: "center",
-    marginBottom: 8,
+  bottomBlob: {
+    position: 'absolute',
+    bottom: -70,
+    left: -30,
+    width: 190,
+    height: 190,
+    borderRadius: 95,
+    backgroundColor: '#f0ece5',
   },
-  subtitle: {
-    fontSize: 14,
-    color: "#51617f",
-    textAlign: "center",
-    marginBottom: 22,
+  cardWrap: {
+    width: '100%',
+    maxWidth: 460,
+    alignSelf: 'center',
   },
-  input: {
-    borderWidth: 1,
-    borderColor: "#d7dff0",
-    backgroundColor: "#f7f9ff",
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 14,
-    borderRadius: 12,
-    fontSize: 16,
-    color: "#14244b",
+  heading: {
+    ...typography.h1,
   },
-  primaryButton: {
-    backgroundColor: "#315bf3",
-    paddingVertical: 13,
-    borderRadius: 12,
-    marginTop: 4,
-    alignItems: "center",
+  subheading: {
+    ...typography.body,
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
   },
-  primaryButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  link: {
-    marginTop: 18,
-    color: "#315bf3",
-    textAlign: "center",
-    fontWeight: "600",
+  form: {
+    gap: spacing.sm,
   },
 });
