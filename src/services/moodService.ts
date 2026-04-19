@@ -1,5 +1,5 @@
 import { supabase } from "../lib/supabase";
-import { EmotionHistory, EmotionHistoryGroup, MoodStats } from "../enums/moodTypes";
+import { EmotionHistoryGroup, MoodStats } from "../enums/moodTypes";
 
 const fetchUser = async () => {
   const {
@@ -36,6 +36,8 @@ export const recordMood = async (text: string, emotion_label: string|null, emoti
   return true;
 };
 
+//fetches the count of unique users who have logged a specific mood in the last month for the community pulse feature
+
 export const fetchCommunityPulseCount = async (
   mood: string
 ): Promise<MoodStats | null> => {
@@ -59,6 +61,7 @@ export const fetchCommunityPulseCount = async (
   };
 };
 
+//fetches recent moods for the logged in user, grouped by day, with sentiment analysis results if available
 
 export const fetchRecentMoods = async (): Promise<EmotionHistoryGroup[] | null> => {
   const {

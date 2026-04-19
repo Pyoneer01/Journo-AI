@@ -14,8 +14,11 @@ export type MoodStats = {
   totalUniqueUsers: number;
 };
 
+type MoodType = "positive" | "negative" | "neutral";
+
 export type EmotionResponse = {
   label: string;
   score: number;
   suggestion: string;
+  label_type: MoodType;
 };

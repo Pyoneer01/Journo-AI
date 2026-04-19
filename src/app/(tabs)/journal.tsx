@@ -1,5 +1,5 @@
 // import { EmotionRecorder } from "@/components/EmotionRecorder";
-import { EmotionHistory } from "@/enums/moodTypes";
+import EmotionRecorder from "@/components/EmotionRecorder";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -11,11 +11,9 @@ import {
 } from "react-native";
 import {
   fetchCommunityPulseCount,
-  fetchRecentMoods,
-  recordMood,
+  recordMood
 } from "../../services/moodService";
 import { analyzeSentiment } from "../../services/sentimentService";
-import EmotionRecorder from "@/components/EmotionRecorder";
 
 export default function JournalScreen() {
   const [uniqueUsers, setUniqueUsers] = useState<number | null>(null);
@@ -24,6 +22,7 @@ export default function JournalScreen() {
   const [sentimentSuggestion, setSentimentSuggestion] = useState<string | null>(
     null,
   );
+  const [moodType, setMoodType] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const router = useRouter();
@@ -64,14 +63,21 @@ export default function JournalScreen() {
 
     const sentiment = await analyzeSentiment(text);
 
+    console.log("Sentiment analysis result:", sentiment);
+
     if (!sentiment) {
       console.error("Sentiment analysis failed, cannot update community count");
     }
     setSentimentLabel(sentiment?.label ?? null);
+    setMoodType(sentiment?.label_type ?? null);
     setSentimentScore(sentiment?.score ?? null);
     setSentimentSuggestion(sentiment?.suggestion ?? null);
 
-    const recorded = await recordMood(text, sentiment?.label ?? null, sentiment?.score ?? null); //just updates database
+    const recorded = await recordMood(
+      text,
+      sentiment?.label ?? null,
+      sentiment?.score ?? null,
+    ); //just updates database
     if (!recorded) {
       console.error("Error recording mood");
     }
@@ -101,7 +107,6 @@ export default function JournalScreen() {
   //   }
   // }, [pulseCount, sentimentLabel]);
 
-
   return (
     <ScrollView
       style={styles.screen}
@@ -111,7 +116,7 @@ export default function JournalScreen() {
       <View style={styles.heroCard}>
         <Text style={styles.kicker}>Journal Saved</Text>
         <Text style={styles.title}>Your reflection is in.</Text>
-        {!!sentimentLabel && (
+        {!loading && !!sentimentLabel && (
           <Text style={styles.moodChip}>
             Mood detected: {sentimentLabel}
             {sentimentScore !== null ? ` ( score: ${sentimentScore})` : ""}
@@ -133,34 +138,45 @@ export default function JournalScreen() {
 
         {!loading && uniqueUsers !== null && (
           <>
-            <Text style={styles.pulseCount}>{uniqueUsers}</Text>
-            <Text style={styles.pulseSub}>
-              other users reported a similar mood this month.
-            </Text>
-            
+            {moodType &&
+              moodType !== "neutral" &&
+              ((moodType === "positive" ? (
+                <Text style={styles.pulseSub}>
+                  Keep up the positive energy!
+                </Text>
+              ) : (
+                <Text style={styles.pulseSub}>
+                  {uniqueUsers > 0 ? "Don't worry, you're not alone!" : "Don't worry, have a look at our suggestion below to help lift your mood!"}
+                </Text>
+              )))}
+
+            {uniqueUsers > 0 && (
+              <>
+                <Text style={styles.pulseCount}>{uniqueUsers}</Text>
+                <Text style={styles.pulseSub}>
+                  other anonymous users reported a similar mood this month.
+                </Text>
+              </>
+            )}
           </>
         )}
 
         {!loading && sentimentSuggestion !== null && (
           <View style={styles.heroCard}>
             <Text style={styles.kicker}>Suggestion</Text>
-            <Text style={styles.suggestionCard}> 
-               {sentimentSuggestion}
-              </Text>
+            <Text style={styles.suggestionCard}>{sentimentSuggestion}</Text>
           </View>
-        )}  
+        )}
 
-        {!loading && uniqueUsers === null && (
+        {!loading && (uniqueUsers === null || uniqueUsers === 0) && (
           <Text style={styles.emptyState}>
-            No community data yet for this mood. You might be the first this
+            No community data yet for this mood. You are the first this
             month.
           </Text>
         )}
-
       </View>
       <EmotionRecorder />
     </ScrollView>
-    
   );
 }
 
@@ -256,5 +272,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: "#64748b",
+    marginTop: 12,
   },
 });
