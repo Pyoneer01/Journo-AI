@@ -1,17 +1,18 @@
-import { EmotionHistory } from "@/enums/moodTypes";
+import { EmotionHistoryGroup } from "@/enums/moodTypes";
 import { fetchRecentMoods } from "@/services/moodService";
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
   View,
+  FlatList,
+  SectionList
 } from "react-native";
 
 
 export default function MoodGraphScreen() {
-  const [moods, setMoods] = useState<EmotionHistory[]>([]);
+  const [moods, setMoods] = useState<EmotionHistoryGroup[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,6 +20,7 @@ export default function MoodGraphScreen() {
       setLoading(true);
       const result = await fetchRecentMoods();
       if (result) {
+        console.log("Fetched moods:", result);
         setMoods(result);
       }
       setLoading(false);
@@ -26,35 +28,41 @@ export default function MoodGraphScreen() {
     loadMoods();
   }, []);
 
-  return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-      >
-    <View>
-    {!loading && (
-          <View style={styles.moodsList}>
-            <Text style={styles.pulseTitle}>
-              Your emotions from the past 1 month
-            </Text>
-            {moods.map((mood, index) => (
-              <View key={index} style={styles.moodEntry}>
-                <Text style={styles.kicker}>
-                  {new Date(mood.created_at).toLocaleDateString()}
-                </Text>
-                <Text style={styles.moodLog}>
-                  You logged: {mood.journal_log}
-                </Text>
-                <Text style={styles.moodLog}>
-                  Emotion detected: {mood.sentiment}
-                </Text>
-              </View>
-            ))}
-          </View>
-        )}
+  if (loading) {
+    return (
+      <View className="flex-1 justify-center items-center">
+        <Text>Loading moods...</Text>
       </View>
-      </ScrollView>
+    );
+  }
+
+  return (
+  <SectionList
+    sections={moods.map((group) => ({
+      title: group.day,
+      data: group.entries,
+    }))}
+    keyExtractor={(_, index) => index.toString()}
+    contentContainerStyle={[styles.screen, styles.moodsList]}
+    renderSectionHeader={({ section }) => (
+      <Text style={styles.kicker}>
+        {section.title}
+      </Text>
+    )}
+    renderItem={({ item }) => (
+      <View style={styles.moodEntry}>
+        <Text style={styles.moodLog}>
+          You logged: "{item.journal_log}"
+        </Text>
+        <Text style={styles.moodLog}>
+          {item.sentiment ? `Emotion: ${item.sentiment}` : ""}
+        </Text>
+        <Text style={styles.moodLog}>
+          {item.sentiment_score ? `Sentiment score: ${item.sentiment_score}` : ""}
+        </Text>
+      </View>
+    )}
+  />
   );
 }
 

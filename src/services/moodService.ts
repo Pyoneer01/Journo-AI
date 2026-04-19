@@ -1,5 +1,5 @@
 import { supabase } from "../lib/supabase";
-import { EmotionHistory, MoodStats } from "../enums/moodTypes";
+import { EmotionHistory, EmotionHistoryGroup, MoodStats } from "../enums/moodTypes";
 
 const fetchUser = async () => {
   const {
@@ -60,7 +60,7 @@ export const fetchCommunityPulseCount = async (
 };
 
 
-export const fetchRecentMoods = async (): Promise<EmotionHistory[] | null> => {
+export const fetchRecentMoods = async (): Promise<EmotionHistoryGroup[] | null> => {
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -75,5 +75,5 @@ if (error) {
   console.error("Error fetching emotion history:", error.message);
   return null;
 }
-  return data as EmotionHistory[];
+  return data as EmotionHistoryGroup[];
 };

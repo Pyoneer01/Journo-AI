@@ -5,6 +5,11 @@ export interface EmotionHistory {
   created_at: string;
 }
 
+export interface EmotionHistoryGroup {
+  day: string;
+  entries: EmotionHistory[];
+}
+
 export type MoodStats = {
   totalUniqueUsers: number;
 };
