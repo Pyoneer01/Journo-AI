@@ -10,6 +10,57 @@ import {
   SectionList
 } from "react-native";
 
+function Summary({ moods }: { moods: EmotionHistoryGroup[] }) {
+  const topEmotions = useMemo(() => {
+    const emotionCounts: Record<string, number> = {};
+
+    moods.forEach((group) => {
+      group.entries.forEach((entry) => {
+        const emotion = entry.sentiment;
+        emotionCounts[emotion] = (emotionCounts[emotion] || 0) + 1;
+      });
+    });
+
+    return Object.entries(emotionCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
+  }, [moods]);
+
+  const maxCount = topEmotions[0]?.[1] || 1;
+
+  return (
+    <View style={{ marginBottom: 20 }}>
+      <Text style={{ fontSize: 18, fontWeight: "bold" }}>
+        Top 5 Emotions
+      </Text>
+
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {topEmotions.map(([emotion, count], index) => {
+          const size = 40 + (count / maxCount) * 50;
+
+          return (
+            <View
+              key={index}
+              style={{
+                width: size,
+                height: size,
+                borderRadius: size / 2,
+                justifyContent: "center",
+                alignItems: "center",
+                margin: 8,
+                backgroundColor: "#E5E7EB",
+              }}
+            >
+              <Text>{emotion}</Text>
+              <Text>{count}</Text>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 
 export default function MoodGraphScreen() {
   const [moods, setMoods] = useState<EmotionHistoryGroup[]>([]);
@@ -49,6 +100,7 @@ export default function MoodGraphScreen() {
         {section.title}
       </Text>
     )}
+    ListHeaderComponent={<Summary moods={moods} />}
     renderItem={({ item }) => (
       <View style={styles.moodEntry}>
         <Text style={styles.moodLog}>

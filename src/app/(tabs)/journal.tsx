@@ -95,18 +95,6 @@ export default function JournalScreen() {
     setLoading(false);
   };
 
-  // useEffect(() => {
-  //   if (pulseCount !== null && sentimentLabel) {
-  //     Alert.alert(
-  //       "Mood Recorded!",
-  //       `You and ${Math.max(
-  //         pulseCount - 1,
-  //         0
-  //       )} others felt ${sentimentLabel} this month.`
-  //     );
-  //   }
-  // }, [pulseCount, sentimentLabel]);
-
   return (
     <ScrollView
       style={styles.screen}
@@ -155,8 +143,8 @@ export default function JournalScreen() {
                 <Text style={styles.pulseCount}>{uniqueUsers}</Text>
                 <Text style={styles.pulseSub}>
                   {uniqueUsers === 1
-                    ? "other anonymous user reported a similar mood this month."
-                    : "other anonymous users reported a similar mood this month."}
+                    ? `other anonymous user reported ${sentimentLabel} this month.`
+                    : `other anonymous users reported ${sentimentLabel} this month.`}
                 </Text>
               </>
             )}
