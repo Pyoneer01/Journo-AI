@@ -141,11 +141,11 @@ export default function JournalScreen() {
             {moodType &&
               moodType !== "neutral" &&
               ((moodType === "positive" ? (
-                <Text style={styles.pulseSub}>
+                <Text style={styles.userMessage}>
                   Keep up the positive energy!
                 </Text>
               ) : (
-                <Text style={styles.pulseSub}>
+                <Text style={styles.userMessage}>
                   {uniqueUsers > 0 ? "Don't worry, you're not alone!" : "Don't worry, have a look at our suggestion below to help lift your mood!"}
                 </Text>
               )))}
@@ -154,7 +154,9 @@ export default function JournalScreen() {
               <>
                 <Text style={styles.pulseCount}>{uniqueUsers}</Text>
                 <Text style={styles.pulseSub}>
-                  other anonymous users reported a similar mood this month.
+                  {uniqueUsers === 1
+                    ? "other anonymous user reported a similar mood this month."
+                    : "other anonymous users reported a similar mood this month."}
                 </Text>
               </>
             )}
@@ -267,6 +269,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 22,
     color: "#475569",
+  },
+  userMessage: {
+    marginBottom: 16,
+    fontSize: 18,
+    lineHeight: 24,
+    color: "#1f2937",
+    fontWeight: "600",
   },
   emptyState: {
     fontSize: 15,
