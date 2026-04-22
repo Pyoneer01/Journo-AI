@@ -1,5 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -43,47 +52,59 @@ export default function HomeScreen() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={[styles.centered, { width: maxWidth }]}> 
-          <Animated.View entering={FadeInDown.duration(500)} style={styles.heroCard}>
-            <Image source={require('@/assets/images/journo_app_home.jpg')} style={styles.heroImage} />
-            <View style={styles.heroOverlay} />
-            <View style={styles.heroContent}>
-              <Text style={styles.kicker}>Daily Check-In</Text>
-              <Text style={styles.heroTitle}>Pause and listen to your inner weather.</Text>
-            </View>
-          </Animated.View>
+      <KeyboardAvoidingView
+        style={styles.keyboardContainer}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={[styles.centered, { width: maxWidth }]}>
+            <Animated.View entering={FadeInDown.duration(500)} style={styles.heroCard}>
+              <Image source={require('@/assets/images/journo_app_home.jpg')} style={styles.heroImage} />
+              <View style={styles.heroOverlay} />
+              <View style={styles.heroContent}>
+                <Text style={styles.kicker}>Daily Check-In</Text>
+                <Text style={styles.heroTitle}>Pause and listen to your inner weather.</Text>
+              </View>
+            </Animated.View>
 
-          <Card delay={60} style={styles.journalCard}>
-            <SectionHeader
-              label="Start Writing"
-              title={username ? `How are you feeling, ${username}?` : 'How are you feeling today?'}
-              subtitle="Write freely and let Journo AI turn your words into emotional insights."
-            />
+            <Card delay={60} style={styles.journalCard}>
+              <SectionHeader
+                label="Start Writing"
+                title={username ? `How are you feeling, ${username}?` : 'How are you feeling today?'}
+                subtitle="Write freely and let Journo AI turn your words into emotional insights."
+              />
 
-            <View style={styles.aiChip}>
-              <Feather name="cpu" size={15} color={palette.info} />
-              <Text style={styles.aiChipText}>Sentiment assistant is active and ready.</Text>
-            </View>
+              <View style={styles.aiChip}>
+                <Feather name="cpu" size={15} color={palette.info} />
+                <Text style={styles.aiChipText}>Sentiment assistant is active and ready.</Text>
+              </View>
 
-            <InputField
-              value={entry}
-              onChangeText={setEntry}
-              multiline
-              textAlignVertical="top"
-              placeholder="Try: Today I felt calmer after my evening walk..."
-              style={styles.journalInput}
-            />
+              <InputField
+                value={entry}
+                onChangeText={setEntry}
+                multiline
+                textAlignVertical="top"
+                placeholder="Try: Today I felt calmer after my evening walk..."
+                style={styles.journalInput}
+              />
 
-            <PrimaryButton label="Save Entry" onPress={handleSave} disabled={!entry.trim()} />
-          </Card>
-        </View>
-      </ScrollView>
+              <PrimaryButton label="Save Entry" onPress={handleSave} disabled={!entry.trim()} />
+            </Card>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardContainer: {
+    flex: 1,
+  },
   scrollContent: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
